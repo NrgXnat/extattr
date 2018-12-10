@@ -3,18 +3,11 @@
  */
 package org.nrg.attr;
 
-import java.lang.IllegalArgumentException;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Set;
-
 import com.google.common.base.Joiner;
 import com.google.common.collect.LinkedHashMultimap;
-import com.google.common.collect.Maps;
 import com.google.common.collect.SetMultimap;
-import com.google.common.collect.Sets;
+
+import java.util.*;
 
 
 /**
@@ -27,7 +20,7 @@ import com.google.common.collect.Sets;
 public final class BasicExtAttrValue implements ExtAttrValue {
 	private final String name;
 	private final String textValue;
-	private final Map<String,String> attrValues = Maps.newLinkedHashMap();
+	private final Map<String,String> attrValues = new LinkedHashMap<>();
 
 	@Override
 	public boolean equals(final Object o) {
@@ -108,7 +101,7 @@ public final class BasicExtAttrValue implements ExtAttrValue {
 	}
 
 	private final static String extractMergedName(final Iterator<ExtAttrValue> vi) {
-		final Set<String> names = Sets.newLinkedHashSet();
+		final Set<String> names = new LinkedHashSet<>();
 		while (vi.hasNext()) {
 			names.add(vi.next().getName());
 		}
@@ -124,7 +117,7 @@ public final class BasicExtAttrValue implements ExtAttrValue {
 	}
 
 	private final static String mergeText(final String separator, final Iterator<ExtAttrValue> vi) {
-		final Set<String> textvs = Sets.newLinkedHashSet();
+		final Set<String> textvs = new LinkedHashSet<>();
 		while (vi.hasNext()) {
 			final String text = vi.next().getText();
 			if (!isEmptyText(text)) {
@@ -153,7 +146,7 @@ public final class BasicExtAttrValue implements ExtAttrValue {
 		}
 
 		final Joiner joiner = Joiner.on(separator);
-		final Map<String,String> merged = Maps.newLinkedHashMap();
+		final Map<String,String> merged = new LinkedHashMap<>();
 		for (final Map.Entry<String,Collection<String>> vme : vals.asMap().entrySet()) {
 			merged.put(vme.getKey(), joiner.join(vme.getValue()));
 		}

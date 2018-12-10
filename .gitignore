@@ -1,0 +1,13 @@
+*.iml
+*.log
+.classpath
+.idea
+.project
+/.settings
+/.gradle
+/.settings
+/bin/
+/build
+/ide-bin/
+/target
+dep*.txt
