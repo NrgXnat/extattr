@@ -41,6 +41,12 @@
         <url>https://issues.xnat.org</url>
     </issueManagement>
 
+    <properties>
+        <xnat.app.name>DICOM Browser</xnat.app.name>
+        <java.source.version>1.8</java.source.version>
+        <java.target.version>1.8</java.target.version>
+    </properties>
+
     <build>
         <plugins>
             <plugin>
