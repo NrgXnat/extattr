@@ -22,7 +22,6 @@ public final class Utils {
 	private Utils() {}        // prevent instantiation
 
 	public static class NotRootDir extends Exception {
-		private static final long serialVersionUID = 1L;
 		NotRootDir(final File notparent, final File file) {
 			super("URI for " + file.getPath() + " cannot be constructed relative to " + notparent.getPath());
 		}

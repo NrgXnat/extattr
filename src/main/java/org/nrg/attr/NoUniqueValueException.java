@@ -17,7 +17,6 @@ import java.util.Map;
  * @version $Revision: 1.1 $
  */
 public class NoUniqueValueException extends ExtAttrException {
-  static final long serialVersionUID = 0x0de1L;
   private final String attribute;
   private final String[] values;
 

@@ -10,8 +10,6 @@ import java.io.IOException;
  *
  */
 public class CausedIOException extends IOException {
-  private static final long serialVersionUID = 1L;
-  
   public CausedIOException(final String message, final Throwable cause) {
     super(message);
     initCause(cause);

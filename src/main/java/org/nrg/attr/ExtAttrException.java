@@ -9,8 +9,6 @@ package org.nrg.attr;
  *
  */
 public class ExtAttrException extends Exception {
-  private final static long serialVersionUID = 1L;
-  
   /**
    * @param message
    */

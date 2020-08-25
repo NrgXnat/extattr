@@ -15,7 +15,6 @@ import java.util.Set;
  * @version $Revision: 1.4 $
  */
 public class ConversionFailureException extends ExtAttrException {
-  private static final long serialVersionUID = 0xfe1fL;
   private final Object attr;
   private final Object val;
   private final String[] extAttrs;
