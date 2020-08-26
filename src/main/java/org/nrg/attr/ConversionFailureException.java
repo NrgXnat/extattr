@@ -1,6 +1,10 @@
-/**
- * $Id: ConversionFailureException.java,v 1.4 2008/01/17 17:48:35 karchie Exp $
- * Copyright (c) 2006,2008 Washington University
+/*
+ * DicomBrowser: org.nrg.attr.ConversionFailureException
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.attr;
 
