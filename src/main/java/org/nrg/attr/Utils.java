@@ -1,5 +1,10 @@
-/**
- * Copyright (c) 2006,2010 Washington University
+/*
+ * DicomBrowser: org.nrg.attr.Utils
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.attr;
 
@@ -22,7 +27,6 @@ public final class Utils {
 	private Utils() {}        // prevent instantiation
 
 	public static class NotRootDir extends Exception {
-		private static final long serialVersionUID = 1L;
 		NotRootDir(final File notparent, final File file) {
 			super("URI for " + file.getPath() + " cannot be constructed relative to " + notparent.getPath());
 		}

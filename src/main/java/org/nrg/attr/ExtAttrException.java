@@ -1,5 +1,10 @@
-/**
- * Copyright (c) 2008 Washington University
+/*
+ * DicomBrowser: org.nrg.attr.ExtAttrException
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.attr;
 
@@ -9,8 +14,6 @@ package org.nrg.attr;
  *
  */
 public class ExtAttrException extends Exception {
-  private final static long serialVersionUID = 1L;
-  
   /**
    * @param message
    */

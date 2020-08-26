@@ -1,6 +1,10 @@
-/**
- * $Id: AttrDefSetTest.java,v 1.2 2007/08/09 22:55:13 karchie Exp $
- * Copyright (c) 2007 Washington University
+/*
+ * DicomBrowser: org.nrg.attr.AttrDefSetTest
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.attr;
 

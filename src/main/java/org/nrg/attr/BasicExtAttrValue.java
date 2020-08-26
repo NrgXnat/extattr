@@ -1,14 +1,18 @@
-/**
- * Copyright (c) 2006-2010 Washington University
+/*
+ * DicomBrowser: org.nrg.attr.BasicExtAttrValue
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.attr;
 
-import com.google.common.base.Joiner;
 import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.SetMultimap;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.*;
-
 
 /**
  * Represents the value of an external attribute element.
@@ -145,15 +149,12 @@ public final class BasicExtAttrValue implements ExtAttrValue {
 			}
 		}
 
-		final Joiner joiner = Joiner.on(separator);
 		final Map<String,String> merged = new LinkedHashMap<>();
 		for (final Map.Entry<String,Collection<String>> vme : vals.asMap().entrySet()) {
-			merged.put(vme.getKey(), joiner.join(vme.getValue()));
+			merged.put(vme.getKey(), StringUtils.join(vme.getValue(), separator));
 		}
 		return merged;
 	}
-
-
 
 	/**
 	 * Adds an attribute to the value element.

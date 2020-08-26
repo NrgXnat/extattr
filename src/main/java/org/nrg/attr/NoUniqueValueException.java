@@ -1,6 +1,10 @@
-/**
- * $Id: NoUniqueValueException.java,v 1.1 2006/12/21 18:27:04 karchie Exp $
- * Copyright (c) 2006 Washington University
+/*
+ * DicomBrowser: org.nrg.attr.NoUniqueValueException
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.attr;
 
@@ -17,7 +21,6 @@ import java.util.Map;
  * @version $Revision: 1.1 $
  */
 public class NoUniqueValueException extends ExtAttrException {
-  static final long serialVersionUID = 0x0de1L;
   private final String attribute;
   private final String[] values;
 

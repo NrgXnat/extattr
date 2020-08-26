@@ -1,5 +1,10 @@
-/**
- * Copyright (c) 2009 Washington University
+/*
+ * DicomBrowser: org.nrg.CausedIOException
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg;
 
@@ -10,8 +15,6 @@ import java.io.IOException;
  *
  */
 public class CausedIOException extends IOException {
-  private static final long serialVersionUID = 1L;
-  
   public CausedIOException(final String message, final Throwable cause) {
     super(message);
     initCause(cause);

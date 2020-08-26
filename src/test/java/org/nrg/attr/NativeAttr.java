@@ -1,5 +1,10 @@
-/**
- * Copyright (c) 2007,2009 Washington University
+/*
+ * DicomBrowser: org.nrg.attr.NativeAttr
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.attr;
 
