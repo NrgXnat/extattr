@@ -17,12 +17,7 @@ import java.util.List;
 
 import org.junit.Test;
 
-import com.google.common.collect.Lists;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
 public class MaximumValueAttrDefTest {
     private final EvaluableAttrDef<String,?,Integer> base = new IntegerExtAttrDef<String>("attr", "key");
     
@@ -36,36 +31,36 @@ public class MaximumValueAttrDefTest {
     }
 
     /**
-     * Test method for {@link org.nrg.attr.MaximumValueAttrDef#start()}.
+     * Test method for {@link org.nrg.attr.MaximumValueAttrDef#identity()}.
      */
     @Test
-    public void testStart() {
+    public void testIdentity() {
         final MaximumValueAttrDef<String,?,Integer> min = MaximumValueAttrDef.wrap(base);
-        assertEquals(base.start(), min.start());
+        assertEquals(base.identity(), min.identity());
     }
 
     /**
-     * Test method for {@link org.nrg.attr.MaximumValueAttrDef#foldl(java.lang.Comparable, java.util.Map)}.
+     * Test method for {@link org.nrg.attr.MaximumValueAttrDef#accumulate(java.lang.Comparable, java.util.Map)}.
      */
     @Test
-    public void testFoldl() throws ExtAttrException {
+    public void testAccumulate() throws ExtAttrException {
         @SuppressWarnings("unchecked")
         final MaximumValueAttrDef<String,Integer,Integer> min = (MaximumValueAttrDef<String,Integer,Integer>)MaximumValueAttrDef.wrap(base);
-        assertNull(min.foldl(null, Collections.singletonMap("nokey", 3)));
-        assertEquals(Integer.valueOf(3), min.foldl(null, Collections.singletonMap("key", 3)));
-        assertEquals(Integer.valueOf(3), min.foldl(3, Collections.singletonMap("key", 2)));
-        assertEquals(Integer.valueOf(4), min.foldl(3, Collections.singletonMap("key", 4)));
+        assertNull(min.accumulate(null, Collections.singletonMap("nokey", 3)));
+        assertEquals(Integer.valueOf(3), min.accumulate(null, Collections.singletonMap("key", 3)));
+        assertEquals(Integer.valueOf(3), min.accumulate(3, Collections.singletonMap("key", 2)));
+        assertEquals(Integer.valueOf(4), min.accumulate(3, Collections.singletonMap("key", 4)));
     }
 
     /**
      * Test method for {@link org.nrg.attr.MaximumValueAttrDef#apply(java.lang.Comparable)}.
      */
     @Test
-    public void testApplyA() throws ExtAttrException {
+    public void testApply() throws ExtAttrException {
         final MaximumValueAttrDef<String,?,Integer> min = MaximumValueAttrDef.wrap(base);
-        final List<ExtAttrValue> vs = Lists.newArrayList(min.apply(-2));   
+        final List<ExtAttrValue> vs = min.apply(-2).toList();
         assertEquals(1, vs.size());
-        assertEquals(Integer.valueOf(-2), Integer.valueOf(vs.get(0).getText()));
+        assertEquals(Integer.valueOf(-2), Integer.valueOf(vs.getFirst().getText()));
     }
 
 }

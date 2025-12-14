@@ -12,30 +12,20 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
-import com.google.common.base.Function;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Iterables;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
+import java.util.List;
+import java.util.function.Function;
+
+
 public class TransformingExtAttrDefTest {
 
     private static Function<ExtAttrValue,ExtAttrValue> mapEAVal(final String k, final String v) {
-        return new Function<ExtAttrValue,ExtAttrValue>() {
-            public ExtAttrValue apply(final ExtAttrValue eav) {
-                return k.equals(eav.getText()) ? new BasicExtAttrValue(eav.getName(), v, eav.getAttrs()) : eav;
-            }
-        };
+        return eav -> k.equals(eav.getText()) ? new BasicExtAttrValue(eav.getName(), v, eav.getAttrs()) : eav;
     }
     
     private static Function<String,String> mapString(final String k, final String v) {
-        return new Function<String,String>() {
-            public String apply(final String v_) {
-                return k.equals(v_) ? v : v_;
-            }
-        };
+        return v_ -> k.equals(v_) ? v : v_;
     }
     
     /**
@@ -45,9 +35,13 @@ public class TransformingExtAttrDefTest {
     public void testWrapEvaluableAttrDefOfSVAFunctionOfExtAttrValueExtAttrValue() throws ExtAttrException {
         final EvaluableAttrDef<NativeAttr,?,?> a = new ConstantAttrDef<NativeAttr>("foo", "bar");
         final EvaluableAttrDef<NativeAttr,?,?> a1 = TransformingExtAttrDef.wrap(a, mapEAVal("bar", "baz"));
-        assertEquals("baz", Iterables.getOnlyElement(a1.apply(null)).getText());
+        final List<String> a1vals = a1.apply(null).map(ExtAttrValue::getText).toList();
+        assertEquals(1, a1vals.size());
+        assertEquals("baz", a1vals.getFirst());
         final EvaluableAttrDef<NativeAttr,?,?> a2 = TransformingExtAttrDef.wrap(a, mapEAVal("baz", "yak"));
-        assertEquals("bar", Iterables.getOnlyElement(a2.apply(null)).getText());       
+        final List<String> a2vals = a2.apply(null).map(ExtAttrValue::getText).toList();
+        assertEquals(1, a2vals.size());
+        assertEquals("bar", a2vals.getFirst());
     }
 
     /**
@@ -57,9 +51,13 @@ public class TransformingExtAttrDefTest {
     public void testWrapTextFunction() throws ExtAttrException {
         final EvaluableAttrDef<NativeAttr,?,?> a = new ConstantAttrDef<NativeAttr>("foo", "bar");
         final EvaluableAttrDef<NativeAttr,?,?> a1 = TransformingExtAttrDef.wrapTextFunction(a, mapString("bar", "baz"));
-        assertEquals("baz", Iterables.getOnlyElement(a1.apply(null)).getText());
+        final List<String> a1vals = a1.apply(null).map(ExtAttrValue::getText).toList();
+        assertEquals(1, a1vals.size());
+        assertEquals("baz", a1vals.getFirst());
         final EvaluableAttrDef<NativeAttr,?,?> a2 = TransformingExtAttrDef.wrapTextFunction(a, mapString("baz", "yak"));
-        assertEquals("bar", Iterables.getOnlyElement(a2.apply(null)).getText());       
+        final List<String> a2vals = a2.apply(null).map(ExtAttrValue::getText).toList();
+        assertEquals(1, a2vals.size());
+        assertEquals("bar", a2vals.getFirst());
     }
 
     /**
@@ -69,9 +67,13 @@ public class TransformingExtAttrDefTest {
     public void testWrapTextMap() throws ExtAttrException {
         final EvaluableAttrDef<NativeAttr,?,?> a = new ConstantAttrDef<NativeAttr>("foo", "bar");
         final EvaluableAttrDef<NativeAttr,?,?> a1 = TransformingExtAttrDef.wrapTextMap(a, ImmutableMap.of("bar", "baz"));
-        assertEquals("baz", Iterables.getOnlyElement(a1.apply(null)).getText());
+        final List<String> a1vals = a1.apply(null).map(ExtAttrValue::getText).toList();
+        assertEquals(1, a1vals.size());
+        assertEquals("baz", a1vals.getFirst());
         final EvaluableAttrDef<NativeAttr,?,?> a2 = TransformingExtAttrDef.wrapTextMap(a, ImmutableMap.of("baz", "yak"));
-        assertEquals("bar", Iterables.getOnlyElement(a2.apply(null)).getText());       
+        final List<String> a2vals = a2.apply(null).map(ExtAttrValue::getText).toList();
+        assertEquals(1, a2vals.size());
+        assertEquals("bar", a2vals.getFirst());
     }
 
     /**
@@ -81,9 +83,13 @@ public class TransformingExtAttrDefTest {
     public void testWrapEvaluableAttrDefOfSVAStringString() throws ExtAttrException {
         final EvaluableAttrDef<NativeAttr,?,?> a = new ConstantAttrDef<NativeAttr>("foo", "bar");
         final EvaluableAttrDef<NativeAttr,?,?> a1 = TransformingExtAttrDef.wrap(a, "bar", "baz");
-        assertEquals("baz", Iterables.getOnlyElement(a1.apply(null)).getText());
+        final List<String> a1vals = a1.apply(null).map(ExtAttrValue::getText).toList();
+        assertEquals(1, a1vals.size());
+        assertEquals("baz", a1vals.getFirst());
         final EvaluableAttrDef<NativeAttr,?,?> a2 = TransformingExtAttrDef.wrap(a, "baz", "yak");
-        assertEquals("bar", Iterables.getOnlyElement(a2.apply(null)).getText());       
+        final List<String> a2vals = a2.apply(null).map(ExtAttrValue::getText).toList();
+        assertEquals(1, a2vals.size());
+        assertEquals("bar", a2vals.getFirst());
     }
 
     /**
@@ -94,10 +100,16 @@ public class TransformingExtAttrDefTest {
         final EvaluableAttrDef<NativeAttr,?,?> a = new ConstantAttrDef<NativeAttr>("foo", "bar");
         final EvaluableAttrDef<NativeAttr,?,?> b = new ConstantAttrDef<NativeAttr>("foo", "ack");
         final EvaluableAttrDef<NativeAttr,?,?> a1 = TransformingExtAttrDef.wrap(a, "bar", "baz", "ack", "thpthpppt");
+        final List<String> a1vals = a1.apply(null).map(ExtAttrValue::getText).toList();
+        assertEquals(1, a1vals.size());
+        assertEquals("baz", a1vals.getFirst());
         final EvaluableAttrDef<NativeAttr,?,?> b1 = TransformingExtAttrDef.wrap(b, "bar", "baz", "ack", "thpthpppt");
-        assertEquals("baz", Iterables.getOnlyElement(a1.apply(null)).getText());
-        assertEquals("thpthpppt", Iterables.getOnlyElement(b1.apply(null)).getText());
+        final List<String> b1vals = b1.apply(null).map(ExtAttrValue::getText).toList();
+        assertEquals(1, b1vals.size());
+        assertEquals("thpthpppt", b1vals.getFirst());
         final EvaluableAttrDef<NativeAttr,?,?> a2 = TransformingExtAttrDef.wrap(a, "baz", "yak", "ack", "thpthpppt");
-        assertEquals("bar", Iterables.getOnlyElement(a2.apply(null)).getText());       
+        final List<String> a2vals = a2.apply(null).map(ExtAttrValue::getText).toList();
+        assertEquals(1, a2vals.size());
+        assertEquals("bar", a2vals.getFirst());
     }
 }

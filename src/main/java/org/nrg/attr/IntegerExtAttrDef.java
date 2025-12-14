@@ -8,10 +8,8 @@
  */
 package org.nrg.attr;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
+import java.util.stream.Stream;
+
 public class IntegerExtAttrDef<S> extends NumericExtAttrDef<Integer, S> {
     private static final int DEFAULT_SCALE = 1;
     private int scale = DEFAULT_SCALE;
@@ -20,28 +18,33 @@ public class IntegerExtAttrDef<S> extends NumericExtAttrDef<Integer, S> {
         super(name, attr);
     }
     
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.Integer)
+    /**
+     * {@inheritDoc}}
      */
-    public Iterable<ExtAttrValue> apply(final Integer a) throws ExtAttrException {
+    @Override
+    public Stream<ExtAttrValue> apply(final Integer a) throws ExtAttrException {
         return applyInteger(a);
     }
-    
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.NumericExtAttrDef#scale(java.lang.Number)
+
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public Integer scale(final Integer d) { return scale * d; }
-    
+
+    /**
+     * Set the scale factor for this attribute
+     * @param s scale factor
+     * @return this
+     */
     public IntegerExtAttrDef<S> setScale(final int s) {
         this.scale = s;
         return this;
     }
-    
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.NumericExtAttrDef#valueOf(java.lang.String)
+
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public Integer valueOf(final String s) { return Integer.valueOf(s); }
 }

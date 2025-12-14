@@ -8,15 +8,14 @@
  */
 package org.nrg.attr;
 
-import java.util.Collections;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * OptionalAttrDef is a wrapper for another external attribute definitions
- * that prevents any Exceptions from being thrown by foldl or apply; if
+ * that prevents any Exceptions from being thrown by reduce or apply; if
  * any exceptions are thrown from the underlying method, no exception is
  * thrown, but the eventual apply will return empty.
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public class OptionalAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,A> {
@@ -29,7 +28,6 @@ public class OptionalAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,A> {
     private boolean isValid = true;
     
     /**
-     * 
      * @param base attribute definition to wrap
      */
     public OptionalAttrDef(final EvaluableAttrDef<S,V,A> base) {
@@ -37,27 +35,27 @@ public class OptionalAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,A> {
         this.base = base;
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.EvaluableAttrDef#apply(java.lang.Object)
+    /**
+     * {@inheritDoc}
      */
-    public Iterable<ExtAttrValue> apply(final A a) {
+    @Override
+    public Stream<ExtAttrValue> apply(final A a) {
         if (isValid) {
             try {
                 return base.apply(a);
             } catch (Throwable skip) {}
         }
-        return Collections.<ExtAttrValue>emptyList();
+        return Stream.empty();
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.EvaluableAttrDef#foldl(java.lang.Object, java.util.Map)
+    /**
+     * {@inheritDoc}
      */
-    public A foldl(final A a, final Map<? extends S,? extends V> m) {
+    @Override
+    public A accumulate(final A a, final Map<? extends S,? extends V> m) {
         if (isValid) {
             try {
-                return base.foldl(a, m);
+                return base.accumulate(a, m);
             } catch (Throwable t) {
                 isValid = false;
                 return a;
@@ -67,11 +65,25 @@ public class OptionalAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,A> {
         }
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.Foldable#start()
+    @Override
+    public A combine(A a1, A a2) throws ExtAttrException {
+        if (isValid) {
+            try {
+                return base.combine(a1, a2);
+            } catch (Throwable t) {
+                isValid = false;
+                return a1;
+            }
+        } else {
+            return a1;
+        }
+    }
+
+    /**
+     * {@inheritDoc}
      */
-    public A start() {
-        return base.start();
+    @Override
+    public A identity() {
+        return base.identity();
     }
 }

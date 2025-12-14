@@ -17,12 +17,7 @@ import java.util.List;
 
 import org.junit.Test;
 
-import com.google.common.collect.Lists;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
 public class MinimumValueAttrDefTest {
     private final EvaluableAttrDef<String,?,Integer> base = new IntegerExtAttrDef<String>("attr", "key");
     
@@ -36,36 +31,35 @@ public class MinimumValueAttrDefTest {
     }
 
     /**
-     * Test method for {@link org.nrg.attr.MinimumValueAttrDef#start()}.
+     * Test method for {@link org.nrg.attr.MinimumValueAttrDef#identity()}.
      */
     @Test
-    public void testStart() {
+    public void testIdentity() {
         final MinimumValueAttrDef<String,?,Integer> min = MinimumValueAttrDef.wrap(base);
-        assertEquals(base.start(), min.start());
+        assertEquals(base.identity(), min.identity());
     }
 
     /**
-     * Test method for {@link org.nrg.attr.MinimumValueAttrDef#foldl(java.lang.Comparable, java.util.Map)}.
+     * Test method for {@link org.nrg.attr.MinimumValueAttrDef#accumulate(java.lang.Comparable, java.util.Map)}.
      */
     @Test
-    public void testFoldl() throws ExtAttrException {
+    public void testAccumulate() throws ExtAttrException {
         @SuppressWarnings("unchecked")
         final MinimumValueAttrDef<String,Integer,Integer> min = (MinimumValueAttrDef<String,Integer,Integer>)MinimumValueAttrDef.wrap(base);
-        assertNull(min.foldl(null, Collections.singletonMap("nokey", 3)));
-        assertEquals(Integer.valueOf(3), min.foldl(null, Collections.singletonMap("key", 3)));
-        assertEquals(Integer.valueOf(3), min.foldl(3, Collections.singletonMap("key", 4)));
-        assertEquals(Integer.valueOf(2), min.foldl(3, Collections.singletonMap("key", 2)));
+        assertNull(min.accumulate(null, Collections.singletonMap("nokey", 3)));
+        assertEquals(Integer.valueOf(3), min.accumulate(null, Collections.singletonMap("key", 3)));
+        assertEquals(Integer.valueOf(3), min.accumulate(3, Collections.singletonMap("key", 4)));
+        assertEquals(Integer.valueOf(2), min.accumulate(3, Collections.singletonMap("key", 2)));
     }
 
     /**
      * Test method for {@link org.nrg.attr.MinimumValueAttrDef#apply(java.lang.Comparable)}.
      */
     @Test
-    public void testApplyA() throws ExtAttrException {
+    public void testApply() throws ExtAttrException {
         final MinimumValueAttrDef<String,?,Integer> min = MinimumValueAttrDef.wrap(base);
-        final List<ExtAttrValue> vs = Lists.newArrayList(min.apply(-2));   
+        final List<ExtAttrValue> vs = min.apply(-2).toList();
         assertEquals(1, vs.size());
-        assertEquals(Integer.valueOf(-2), Integer.valueOf(vs.get(0).getText()));
+        assertEquals(Integer.valueOf(-2), Integer.valueOf(vs.getFirst().getText()));
     }
-
 }

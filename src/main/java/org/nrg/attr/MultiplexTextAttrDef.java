@@ -8,16 +8,12 @@
  */
 package org.nrg.attr;
 
-import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Stream;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
 public class MultiplexTextAttrDef<S,V> extends AbstractExtAttrDef<S,V,Map<V,V>> {
     private final String format;
     private final S attr, indexattr;
@@ -32,24 +28,21 @@ public class MultiplexTextAttrDef<S,V> extends AbstractExtAttrDef<S,V,Map<V,V>> 
     }
 
     /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.EvaluableAttrDef#apply(java.lang.Object)
+     * {@inheritDoc}
      */
-    public Iterable<ExtAttrValue> apply(Map<V,V> vs) throws ConversionFailureException {
-        final List<ExtAttrValue> out = Lists.newArrayList();
-        for (final Map.Entry<V,V> pair : vs.entrySet()) {
-        	final V v = pair.getValue();
-            out.add(new BasicExtAttrValue(String.format(format, pair.getKey()),
-                    null == v ? null : v.toString()));
-        }
-        return out;
+    @Override
+    public Stream<ExtAttrValue> apply(Map<V,V> vs) throws ConversionFailureException {
+        return vs.entrySet().stream()
+                .map(e -> new BasicExtAttrValue(String.format(format, e.getKey()),
+                        Objects.toString(e.getValue(), null)))
+                .map(ExtAttrValue.class::cast);
     }
-    
+
     /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.EvaluableAttrDef#foldl(java.lang.Object, java.util.Map)
+     * {@inheritDoc}
      */
-    public Map<V,V> foldl(final Map<V,V> a, final Map<? extends S,? extends V> m)
+    @Override
+    public Map<V,V> accumulate(final Map<V,V> a, final Map<? extends S,? extends V> m)
     throws ConversionFailureException {
         final V index = m.get(indexattr);
         final V v = m.get(attr);
@@ -65,10 +58,19 @@ public class MultiplexTextAttrDef<S,V> extends AbstractExtAttrDef<S,V,Map<V,V>> 
         }
         return a;
     }
-    
+
     /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.Foldable#start()
+     * {@inheritDoc}
      */
-    public Map<V,V> start() { return Maps.newLinkedHashMap(); }
+    @Override
+    public Map<V, V> combine(Map<V, V> a1, Map<V, V> a2) throws ExtAttrException {
+        a1.putAll(a2);
+        return a1;
+    }
+
+    /*
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<V,V> identity() { return new LinkedHashMap<>(); }
 }

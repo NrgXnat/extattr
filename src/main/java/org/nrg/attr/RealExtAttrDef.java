@@ -8,10 +8,9 @@
  */
 package org.nrg.attr;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
+import java.util.stream.Stream;
+
+
 public class RealExtAttrDef<S> extends NumericExtAttrDef<Double,S> {
     private static final double DEFAULT_SCALE = 1.0;
     private double scale = DEFAULT_SCALE;
@@ -20,18 +19,18 @@ public class RealExtAttrDef<S> extends NumericExtAttrDef<Double,S> {
         super(name, attr);
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.Double)
+    /**
+     * {@inheritDoc}
      */
-    public final Iterable<ExtAttrValue> apply(final Double a) throws ExtAttrException {
+    @Override
+    public final Stream<ExtAttrValue> apply(final Double a) throws ExtAttrException {
         return applyDouble(a);
     }
-    
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.NumericExtAttrDef#scale(java.lang.Number)
+
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public Double scale(final Double d) { return scale * d; }
 
     public RealExtAttrDef<S> setScale(final double s) {
@@ -39,9 +38,9 @@ public class RealExtAttrDef<S> extends NumericExtAttrDef<Double,S> {
         return this;
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.NumericExtAttrDef#valueOf(java.lang.String)
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public Double valueOf(final String s) { return Double.valueOf(s); }
 }

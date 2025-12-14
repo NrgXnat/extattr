@@ -13,11 +13,11 @@
     <parent>
         <groupId>org.nrg</groupId>
         <artifactId>parent</artifactId>
-        <version>1.9.4-SNAPSHOT</version>
+        <version>1.10.0-RC-SNAPSHOT</version>
     </parent>
 
     <artifactId>ExtAttr</artifactId>
-    <version>1.9.4-SNAPSHOT</version>
+    <version>1.10.0-RC-SNAPSHOT</version>
 
     <name>External Attribute library</name>
     <description>
@@ -35,13 +35,13 @@
         <developer>
             <id>karchie</id>
             <name>Kevin A. Archie</name>
-            <email>karchie@wustl.edu</email>
-            <timezone>-6</timezone>
+            <email>kevin@xnatworks.io</email>
+            <timezone>-7</timezone>
         </developer>
         <developer>
             <id>rherrick</id>
             <name>Rick Herrick</name>
-            <email>rick.herrick@wustl.edu</email>
+            <email>rick@xnatworks.io</email>
             <timezone>-6</timezone>
         </developer>
     </developers>
@@ -56,10 +56,6 @@
     </organization>
 
     <dependencies>
-        <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-lang3</artifactId>
-        </dependency>
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>

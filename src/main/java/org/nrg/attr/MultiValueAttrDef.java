@@ -8,18 +8,12 @@
  */
 package org.nrg.attr;
 
-import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
-import com.google.common.collect.Iterables;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
 public class MultiValueAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,Set<A>> {
     private final EvaluableAttrDef<S,V,A> attr;
     
@@ -29,31 +23,42 @@ public class MultiValueAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,Set<A>> {
     }
     
     public static <S,V,A> MultiValueAttrDef<S,V,A> wrap(final EvaluableAttrDef<S,V,A> attr) {
-        return new MultiValueAttrDef<S,V,A>(attr);
+        return new MultiValueAttrDef<>(attr);
     }
     
-    public Set<A> start() { return Sets.newLinkedHashSet(); }
+    public Set<A> identity() { return new LinkedHashSet<>(); }
     
-    public Set<A> foldl(final Set<A> a, final Map<? extends S, ? extends V> m) {
+    public Set<A> accumulate(final Set<A> a, final Map<? extends S, ? extends V> m) {
         try {
-            a.add(attr.foldl(attr.start(), m));
+            a.add(attr.accumulate(attr.identity(), m));
         } catch (ExtAttrException e) {
             System.out.println("error " + e.getMessage());
             e.printStackTrace();
         }
         return a;
     }
-    
-    public Iterable<ExtAttrValue> apply(final Set<A> as) {
-        final List<ExtAttrValue> vals = Lists.newArrayList();
-        for (final A a : as) {
-            try {
-            Iterables.addAll(vals, attr.apply(a));
-            } catch (ExtAttrException e) {
-                System.out.println("error " + e.getMessage());
-                e.printStackTrace();
+
+    @Override
+    public Set<A> combine(Set<A> a1, Set<A> a2) throws ExtAttrException {
+        a1.addAll(a2);
+        return a1;
+    }
+
+    public Stream<ExtAttrValue> apply(final Set<A> as) throws ExtAttrException {
+        try {
+            return as.stream().flatMap(a -> {
+                try {
+                    return attr.apply(a);
+                } catch (ExtAttrException e) {
+                    throw new RuntimeException(e);
+                }
+            });
+        } catch (RuntimeException err) {
+            if (err.getCause() instanceof ExtAttrException e) {
+                throw e;
+            } else {
+                throw err;
             }
         }
-        return vals;
     }
 }

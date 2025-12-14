@@ -13,8 +13,6 @@ import java.util.Set;
 /**
  * Interface for classes that convert from a native attribute format
  * with index type S.
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
  */
 public interface ExtAttrDef<S> {
     /**
@@ -29,5 +27,10 @@ public interface ExtAttrDef<S> {
      */
     String getName();
 
+    /**
+     * Is the provided native attribute index required for evaluating this external attribute?
+     * @param attr native attribute index
+     * @return true if the provided index is required
+     */
     boolean requires(S attr);
 }

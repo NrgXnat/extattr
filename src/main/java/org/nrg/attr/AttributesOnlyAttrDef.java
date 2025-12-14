@@ -12,8 +12,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
+ * Attribute definition where external value contains only attribute-style values (not text).
  */
 public class AttributesOnlyAttrDef<S,V>
 extends TextWithAttrsAttrDef<S,V> {

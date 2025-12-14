@@ -9,16 +9,33 @@
 package org.nrg.attr;
 
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
+ * An external attribute value definition that can be evaluated over native attributes
+ * @param <S> native attribute type
+ * @param <V> native attribute value type
+ * @param <A> accumulator type
  */
 public interface EvaluableAttrDef<S,V,A>
-extends ExtAttrDef<S>, Foldable<Map<? extends S,? extends V>,A> {
-    Iterable<ExtAttrValue> apply(A a) throws ExtAttrException;
+extends ExtAttrDef<S>, Foldable<Map<? extends S,? extends V>,A, ExtAttrException> {
+    /**
+     * Derive a stream of external attribute values from the provided accumulator.
+     * @param a accumulator
+     * @return values
+     */
+    Stream<ExtAttrValue> apply(A a) throws ExtAttrException;
 
-    A foldl(A a, Map<? extends S,? extends V> m) throws ExtAttrException;
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    A accumulate(A a, Map<? extends S,? extends V> m) throws ExtAttrException;
 
-    Iterable<ExtAttrValue> foldl(Iterable<? extends Map<? extends S,? extends V>> ms) throws ExtAttrException;
+    /**
+     * Fold the provided native attribute value maps into a stream of external attribute values.
+     * @param ms native attribute value maps
+     * @return external attribute values
+     */
+    Stream<ExtAttrValue> reduce(Stream<? extends Map<? extends S,? extends V>> ms) throws ExtAttrException;
 }

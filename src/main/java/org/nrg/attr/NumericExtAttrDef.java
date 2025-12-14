@@ -9,13 +9,10 @@
 package org.nrg.attr;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
+
 public abstract class NumericExtAttrDef<N extends Number,S> extends AbstractExtAttrDef<S,Object,N> {
     private final S attr;
 
@@ -24,38 +21,61 @@ public abstract class NumericExtAttrDef<N extends Number,S> extends AbstractExtA
         super(name, attr);
         this.attr = attr;
     }
-    
-    public abstract N scale(N n);
-    
-    public abstract N valueOf(String s);
-    
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.EvaluableAttrDef#foldl(java.lang.Object, java.util.Map)
+
+    /**
+     * Scale the provided number by the attribute's scaling factor
+     * @param n number
+     * @return scaled number
      */
-    @SuppressWarnings("unchecked")
-    public N foldl(final N a, final Map<? extends S,? extends Object> m)
+    public abstract N scale(N n);
+
+    /**
+     * Get the numeric value of the given string
+     * @param s string that can be parsed to the attribute's numeric type
+     * @return numeric value
+     */
+    public abstract N valueOf(String s);
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public N accumulate(final N a, final Map<? extends S,?> m)
     throws ExtAttrException {
         final Object ov = m.get(attr);
         if (null == ov) {
             return a;
+        }
+        final N n;
+        try {
+            n = valueOf(ov.toString());
+        } catch (NumberFormatException e) {
+            throw new ConversionFailureException(this, ov, "unable to convert", e);
+        }
+        if (null == a || a.equals(n)) {
+            return n;
         } else {
-            final N n;
-            try {
-                n = valueOf(ov.toString());
-            } catch (NumberFormatException e) {
-                throw new ConversionFailureException(this, ov, "unable to convert", e);
-            }
-            if (null == a || a.equals(n)) {
-                return n;
-            } else {
-                throw new NoUniqueValueException(this.getName(), Arrays.asList(a, n));
-            }
+            throw new NoUniqueValueException(this.getName(), Arrays.asList(a, n));
         }
     }
-     /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.Foldable#start()
+
+    /**
+     * {@inheritDoc}
      */
-    public N start() { return null; }
+    @Override
+    public N combine(final N a1, final N a2) throws ExtAttrException {
+        if (Objects.equals(a1, a2) || a2 == null) {
+            return a1;
+        } else if (null == a1) {
+            return a2;
+        } else {
+            throw new NoUniqueValueException(this.getName(), Arrays.asList(a1, a2));
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public N identity() { return null; }
 }

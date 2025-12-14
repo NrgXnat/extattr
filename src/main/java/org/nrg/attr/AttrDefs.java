@@ -9,11 +9,21 @@
 package org.nrg.attr;
 
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
- * Bundle of external attribute definitions
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
+ * Bundle of external attribute definitions with native attribute index type S
  */
 public interface AttrDefs<S> extends Iterable<ExtAttrDef<S>> {
+    /**
+     * Retrieve the underlying native attribute indices.
+     * @return native attributes
+     */
     Set<S> getNativeAttrs();
+
+    /**
+     * Retrieve attributes definitions in the order of definition
+     * @return attribute definitions
+     */
+    Stream<ExtAttrDef<S>> stream();
 }

@@ -8,6 +8,7 @@
  */
 package org.nrg.attr;
 
+import java.io.Serial;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
@@ -17,11 +18,10 @@ import java.util.Map;
  * Indicates that an attribute that was expected to have a unique value
  * over some subset of a native file set is either undefined or has
  * multiple values.
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- * @version $Revision: 1.1 $
  */
 public class NoUniqueValueException extends ExtAttrException {
-  static final long serialVersionUID = 0x0de1L;
+  @Serial
+  private static final long serialVersionUID = 0x0de1L;
   private final String attribute;
   private final String[] values;
 

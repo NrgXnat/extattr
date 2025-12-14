@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
+ * Adapter between external attributes and the underlying native attributes
+ * with index type S and value type V.
  */
 public interface AttrAdapter<S,V> {
     /**
@@ -41,20 +41,28 @@ public interface AttrAdapter<S,V> {
      */
     int remove(String...attrNames);
 
+    /**
+     * Removes the attributes based on the provided underlying native attributes.
+     * @param nativeAttrs native attributes
+     * @return number of external attributes removed
+     */
     int remove(S...nativeAttrs);
 
     /**
      * Get the single value for each external attribute that has been defined
      * for this adapter
      *
-     * @param failed    Values with throwables if attribute fails.
-     *
      * @return List of external attribute values, in the order they were added
      * @throws ExtAttrException if different datasets have different values for
      *   an attribute, or if no value was found for an attribute.
      */
-    // TODO: Not sure what the "failed" part of this is supposed to do.
-    List<ExtAttrValue> getValues(Map<ExtAttrDef<S>,Throwable> failed) throws ExtAttrException;
+    List<ExtAttrValue> getValues() throws ExtAttrException;
 
-    List<ExtAttrValue> getValuesGiven(Map<S,V> given, Map<ExtAttrDef<S>,Throwable> failed) throws ExtAttrException;
+    /**
+     * Given a map of underlying attribute values, return the calculated ExtAttrValues
+     * @param given provided native attribute values
+     * @return calculated values
+     * @throws ExtAttrException if value computation fails
+     */
+    List<ExtAttrValue> getValuesGiven(Map<S,V> given) throws ExtAttrException;
 }

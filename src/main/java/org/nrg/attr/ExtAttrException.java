@@ -8,13 +8,15 @@
  */
 package org.nrg.attr;
 
+import java.io.Serial;
+
 /**
  * Represents an error in retrieving or translating an external attribute value
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public class ExtAttrException extends Exception {
-  private final static long serialVersionUID = 1L;
+  @Serial
+  private final static long serialVersionUID = -2647676049257868400L;
   
   /**
    * @param message    The message to set for the exception.

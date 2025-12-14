@@ -8,14 +8,8 @@
  */
 package org.nrg.attr;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeSet;
+import java.util.*;
+import java.util.stream.Stream;
 
 import com.google.common.collect.Iterators;
 import com.google.common.collect.LinkedHashMultimap;
@@ -23,14 +17,12 @@ import com.google.common.collect.Multimap;
 
 /**
  * Describes a group of external attributes and their conversions from native fields
- *
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public class MutableAttrDefs<S> implements AttrDefs<S> {
     final private Multimap<String, ExtAttrDef<S>> extAttrs = LinkedHashMultimap.create();
-    final private Set<S> nativeAttrs;
+    final private SortedSet<S> nativeAttrs;
 
-    private static final String LINE_SEPARATOR = System.getProperty("line.separator");
+    private static final String LINE_SEPARATOR = System.lineSeparator();
 
     public MutableAttrDefs() {
         this(null);
@@ -64,9 +56,7 @@ public class MutableAttrDefs<S> implements AttrDefs<S> {
     @SafeVarargs
     public final MutableAttrDefs<S> add(AttrDefs<S>... others) {
         for (final AttrDefs<S> other : others) {
-            for (final ExtAttrDef<S> ea : other) {
-                add(ea);
-            }
+            other.forEach(this::add);
 
             // All of the native attributes from the old set should
             // have been implicitly transferred.
@@ -136,9 +126,7 @@ public class MutableAttrDefs<S> implements AttrDefs<S> {
      * @return This collection of mutable attribute definitions.
      */
     public MutableAttrDefs<S> addAll(Collection<? extends ExtAttrDef<S>> extAttrDefs) {
-        for (final ExtAttrDef<S> a : extAttrDefs) {
-            add(a);
-        }
+        extAttrDefs.forEach(this::add);
         return this;
     }
 
@@ -154,9 +142,19 @@ public class MutableAttrDefs<S> implements AttrDefs<S> {
     /**
      * Specifies an iteration over the attribute definitions in the
      * same order they were defined.
+     * @return attribute definitions
      */
+    @Override
     public Iterator<ExtAttrDef<S>> iterator() {
         return Iterators.unmodifiableIterator(extAttrs.values().iterator());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Stream<ExtAttrDef<S>> stream() {
+        return extAttrs.values().stream();
     }
 
     /**
@@ -196,13 +194,13 @@ public class MutableAttrDefs<S> implements AttrDefs<S> {
      * @return The number of attributes removed (1 if present, 0 otherwise)
      */
     public int remove(String name) {
-        return (null == extAttrs.removeAll(name)) ? 0 : 1;
+        return extAttrs.removeAll(name).isEmpty() ? 0 : 1;
     }
 
-    /*
-     * (non-Javadoc)
-     * @see java.lang.Object#toString()
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public String toString() {
         final StringBuilder sb = new StringBuilder(super.toString());
         sb.append(LINE_SEPARATOR);

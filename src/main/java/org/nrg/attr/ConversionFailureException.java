@@ -8,6 +8,7 @@
  */
 package org.nrg.attr;
 
+import java.io.Serial;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -15,10 +16,10 @@ import java.util.Set;
 
 /**
  * Indicates that an error occurred in attribute value conversion
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public class ConversionFailureException extends ExtAttrException {
-    private static final long serialVersionUID = 1L;
+    @Serial
+    private static final long serialVersionUID = 5775240032720000649L;
     private final Object attr;
     private final Object val;
     private final String[] extAttrs;

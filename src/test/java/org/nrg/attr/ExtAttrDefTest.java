@@ -18,16 +18,14 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.junit.Test;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Iterables;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- */
+
 public class ExtAttrDefTest {
     public final static String                        A_VALUE  = "a-value";
     public final static String                        B_VALUE  = "b-value";
@@ -36,19 +34,20 @@ public class ExtAttrDefTest {
     public final static List<Map<NativeAttr, String>> valslist = ImmutableList.of(values);
 
     /**
-     * Test method for {@link AttributesOnlyAttrDef#foldl(Object, Map)}.
+     * Test method for {@link EvaluableAttrDef#reduce(Stream)}.
      */
     @Test
     public final void testAttributesOnlyConvert() throws ExtAttrException {
         final EvaluableAttrDef<NativeAttr, String, ?> ao = new AttributesOnlyAttrDef<>("ao", Collections.singletonMap("A", NativeAttr.A), false, Collections.<NativeAttr>emptySet());
-        final Iterable<ExtAttrValue> vals = ao.foldl(valslist);
-        final ExtAttrValue val = Iterables.getOnlyElement(vals);
+        final List<ExtAttrValue> vals = ao.reduce(valslist.stream()).toList();
+        assertEquals(1, vals.size());
+        final ExtAttrValue val = vals.getFirst();
         assertEquals(A_VALUE, val.getAttrs().get("A"));
         assertNull(val.getAttrs().get("B"));
     }
 
     /**
-     * Test method for {@link TextWithAttrsAttrDef#foldl(Object, Map)}.
+     * Test method for {@link TextWithAttrsAttrDef#reduce(Stream)}}.
      */
     @Test
     public final void testTextWithAttributesConvert() throws ExtAttrException {
@@ -56,8 +55,9 @@ public class ExtAttrDefTest {
                 new TextWithAttrsAttrDef<>("A", NativeAttr.A,
                                            ImmutableMap.of("B", NativeAttr.B, "C", NativeAttr.C), false,
                                            Collections.<NativeAttr>emptySet());
-        final Iterable<ExtAttrValue> vals = twa.foldl(valslist);
-        final ExtAttrValue val = Iterables.getOnlyElement(vals);
+        final List<ExtAttrValue> vals = twa.reduce(valslist.stream()).toList();
+        assertEquals(1, vals.size());
+        final ExtAttrValue val = vals.getFirst();
         assertEquals(A_VALUE, val.getText());
         assertEquals(B_VALUE, val.getAttrs().get("B"));
         assertEquals(C_VALUE, val.getAttrs().get("C"));
@@ -71,15 +71,19 @@ public class ExtAttrDefTest {
     public final void testGetName() {
         final String name = "myAttr";
         final ExtAttrDef<NativeAttr> ead = new AbstractExtAttrDef<NativeAttr, String, Object>(name, new HashSet<NativeAttr>()) {
-            public Object start() {
+            public Object identity() {
                 throw new UnsupportedOperationException("start");
             }
 
-            public Object foldl(Object o, Map<? extends NativeAttr, ? extends String> s) {
-                throw new UnsupportedOperationException("foldl(o,s)");
+            public Object accumulate(Object o, Map<? extends NativeAttr, ? extends String> s) {
+                throw new UnsupportedOperationException("accumulate(o,s)");
             }
 
-            public Iterable<ExtAttrValue> apply(final Object object) {
+            public Object combine(Object a1, Object a2) throws ExtAttrException {
+                throw new UnsupportedOperationException("combine(o1, o2)");
+            }
+
+            public Stream<ExtAttrValue> apply(final Object object) {
                 throw new UnsupportedOperationException("apply");
             }
         };

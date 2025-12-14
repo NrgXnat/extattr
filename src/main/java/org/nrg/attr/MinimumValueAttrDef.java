@@ -9,11 +9,9 @@
 package org.nrg.attr;
 
 import java.util.Map;
+import java.util.stream.Stream;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
+
 public class MinimumValueAttrDef<S,V,A extends Comparable<A>> extends AbstractExtAttrDef<S,V,A> {
     private final EvaluableAttrDef<S,V,A> base;
     
@@ -23,29 +21,35 @@ public class MinimumValueAttrDef<S,V,A extends Comparable<A>> extends AbstractEx
     }
     
     public static <S,V,A extends Comparable<A>> MinimumValueAttrDef<S,V,A> wrap(final EvaluableAttrDef<S,V,A> base) {
-        return new MinimumValueAttrDef<S,V,A>(base);
+        return new MinimumValueAttrDef<>(base);
     }
     
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.Foldable#start()
+    /**
+     * {@inheritDoc}
      */
-    public A start() { return base.start(); }
+    public A identity() { return base.identity(); }
     
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.EvaluableAttrDef#foldl(java.lang.Object, java.util.Map)
+    /**
+     * {@inheritDoc}
      */
-    public A foldl(final A a, final Map<? extends S,? extends V> m) throws ExtAttrException {
-        final A v = base.foldl(base.start(), m);
-        return (null != a &&  a.compareTo(v) <= 0) ? a : v;
+    @Override
+    public A accumulate(final A a, final Map<? extends S,? extends V> m) throws ExtAttrException {
+        final A v = base.accumulate(base.identity(), m);
+        return null != a &&  a.compareTo(v) <= 0 ? a : v;
     }
-    
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.EvaluableAttrDef#apply(java.lang.Object)
+
+    /**
+     * {@inheritDoc}
      */
-    public Iterable<ExtAttrValue> apply(final A a) throws ExtAttrException {
+    @Override
+    public A combine(final A a1, final A a2) {
+        return null != a1 && a1.compareTo(a2) <= 0 ? a1 : a2;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public Stream<ExtAttrValue> apply(final A a) throws ExtAttrException {
         return base.apply(a);
     }
 }

@@ -9,15 +9,18 @@
 package org.nrg.attr;
 
 /**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
+ * Operations needed for a fold (reduce)
+ * @param <T> value type
+ * @param <A> accumulator type
+ * @param <E> error type
  */
-public interface Foldable<T, A> {
+public interface Foldable<T, A, E extends Exception> {
     /**
      * Get the reduction value type empty value.
      *
      * @return empty value
      */
-    A start();
+    A identity();
 
     /**
      * Extract a value from the provided map and fold it into the
@@ -27,8 +30,15 @@ public interface Foldable<T, A> {
      * @param t individual data element
      *
      * @return updated accumulator
-     *
-     * @throws Exception When an error occurs.
      */
-    A foldl(A a, T t) throws Exception;
+    A accumulate(A a, T t) throws E;
+
+    /**
+     * Combine the two provided accumulator values
+     * @param a1 accumulator
+     * @param a2 accumulator
+     *
+     * @return combined accumulator
+     */
+    A combine(A a1, A a2) throws E;
 }

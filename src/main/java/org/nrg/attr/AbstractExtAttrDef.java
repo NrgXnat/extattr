@@ -9,24 +9,21 @@
 package org.nrg.attr;
 
 import java.util.Arrays;
-import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Sets;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
+
 public abstract class AbstractExtAttrDef<S,V,A>
 implements ExtAttrDef<S>,EvaluableAttrDef<S,V,A> {
-    private ImmutableSet<S> attrs;
-    private Set<S> optional = Sets.newHashSet();
-    private String name;
+    final private ImmutableSet<S> attrs;
+    final private Set<S> optional = new LinkedHashSet<>();
+    final private String name;
 
     protected AbstractExtAttrDef(final String name, final Iterable<S> attrs) {
         this.attrs = ImmutableSet.copyOf(attrs);
@@ -37,18 +34,18 @@ implements ExtAttrDef<S>,EvaluableAttrDef<S,V,A> {
         this(name, Arrays.asList(attrs));
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.ExtAttrDef#getAttrs()
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public Set<S> getAttrs() {
         return attrs;
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.ExtAttrDef#getName()
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public String getName() {
         return name;
     }
@@ -59,11 +56,11 @@ implements ExtAttrDef<S>,EvaluableAttrDef<S,V,A> {
      * @return ExtAttrValue representing the content
      * @throws ExtAttrException When an error occurs trying to apply the submitted value.
      */
-    protected Iterable<ExtAttrValue> applyString(final String value) throws ExtAttrException {
+    protected Stream<ExtAttrValue> applyString(final String value) throws ExtAttrException {
         if (Strings.isNullOrEmpty(value)) {
             throw new NoUniqueValueException(getName());
         } else {
-            return Collections.<ExtAttrValue>singleton(new BasicExtAttrValue(name, value));
+            return Stream.of(new BasicExtAttrValue(name, value));
         }
     }
 
@@ -73,11 +70,11 @@ implements ExtAttrDef<S>,EvaluableAttrDef<S,V,A> {
      * @return ExtAttrValue representing the content
      * @throws ExtAttrException When an error occurs trying to apply the submitted value.
      */
-    protected Iterable<ExtAttrValue> applyDouble(final Double a) throws ExtAttrException {
+    protected Stream<ExtAttrValue> applyDouble(final Double a) throws ExtAttrException {
         if (null == a) {
             throw new NoUniqueValueException(this.getName());
         } else {
-            return Collections.<ExtAttrValue>singletonList(new BasicExtAttrValue(getName(), String.valueOf(a)));
+            return Stream.of(new BasicExtAttrValue(getName(), String.valueOf(a)));
         }
     }
 
@@ -87,56 +84,88 @@ implements ExtAttrDef<S>,EvaluableAttrDef<S,V,A> {
      * @return ExtAttrValue representing the content
      * @throws ExtAttrException When an error occurs trying to apply the submitted value.
      */
-    protected Iterable<ExtAttrValue> applyInteger(final Integer a) throws ExtAttrException {
+    protected Stream<ExtAttrValue> applyInteger(final Integer a) throws ExtAttrException {
         if (null == a) {
             throw new NoUniqueValueException(this.getName());
         } else {
-            return Collections.<ExtAttrValue>singletonList(new BasicExtAttrValue(getName(), String.valueOf(a)));
+            return Stream.of(new BasicExtAttrValue(getName(), String.valueOf(a)));
         }
     }
 
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.EvaluableAttrDef#foldl(java.lang.Iterable)
+    /**
+     * {@inheritDoc}
      */
-    public final Iterable<ExtAttrValue> foldl(final Iterable<? extends Map<? extends S,? extends V>> ms)
+    @Override
+    public final Stream<ExtAttrValue> reduce(final Stream<? extends Map<? extends S,? extends V>> ms)
             throws ExtAttrException {
-        A a = start();
-        for (final Map<? extends S,? extends V> m : ms) {
-            a = foldl(a, m);
+        try {
+            return apply(ms.reduce(identity(),
+                    (a, m) -> {
+                        try {
+                            return accumulate(a, m);
+                        } catch (ExtAttrException e) {
+                            throw new RuntimeException(e);
+                        }
+                    },
+                    (A a1, A a2) -> {
+                        try {
+                            return combine(a1, a2);
+                        } catch (ExtAttrException e) {
+                            throw new RuntimeException(e);
+                        }
+                    }));
+        } catch (RuntimeException err) {
+            if (err.getCause() instanceof ExtAttrException e) {
+                throw e;
+            } else {
+                throw err;
+            }
         }
-        return apply(a);
     }
 
-    public static <S,V> Iterable<ExtAttrValue> foldl(final ExtAttrDef<S> ea, final Iterable<? extends Map<? extends S,? extends V>> ms)
+    /**
+     * Derive values from the given attribute definition and stream of native attribute values.
+     * @param ea external attribute
+     * @param ms native attribute values
+     * @return external attribute values
+     * @param <S> native attribute index type
+     * @param <V> native attribute value type
+     */
+    public static <S,V> Stream<ExtAttrValue> reduce(final ExtAttrDef<S> ea, final Stream<? extends Map<? extends S,? extends V>> ms)
             throws ExtAttrException {
-        @SuppressWarnings("unchecked")
         final AbstractExtAttrDef<S,V,?> attr = (AbstractExtAttrDef<S,V,?>)ea;
-        return attr.foldl(ms);
+        return attr.reduce(ms);
     }
 
+    /**
+     * Make the given native attributes optional in deriving this external attribute.
+     * @param attrs native attribute indices
+     */
     public void makeOptional(final S...attrs) {
         optional.addAll(Arrays.asList(attrs));
     }
 
+    /**
+     * Make the given native attributes required in deriving this external attribute.
+     * @param attrs native attribute indices
+     */
     public void makeRequired(final S...attrs) {
-        optional.removeAll(Arrays.asList(attrs));
+        Arrays.asList(attrs).forEach(optional::remove);
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.ExtAttrDef#requires(java.lang.Object)
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public boolean requires(S attr) {
         return attrs.contains(attr) && !optional.contains(attr);
     }
 
-
-    /*
-     * (non-Javadoc)
-     * @see java.lang.Object#toString()
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public String toString() {
         final StringBuilder sb = new StringBuilder(super.toString());
         sb.append(":").append(getName()).append("(");

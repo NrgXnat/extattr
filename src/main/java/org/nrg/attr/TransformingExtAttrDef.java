@@ -9,16 +9,13 @@
 package org.nrg.attr;
 
 import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
-import com.google.common.base.Function;
-import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Iterables;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
+
 public class TransformingExtAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,A> {
     private final EvaluableAttrDef<S,V,A> base;
     private final Function<ExtAttrValue,ExtAttrValue> f;
@@ -54,11 +51,7 @@ public class TransformingExtAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,A> {
     
     public static <S,V,A> TransformingExtAttrDef<S,V,A>
     wrap(final EvaluableAttrDef<S,V,A> base, final String k, final String v) {
-        return wrapTextFunction(base, new Function<String,String>() {
-            public String apply(final String k_) {
-                return Objects.equal(k_, k) ? v : k_;
-            }
-        });
+        return wrapTextFunction(base, k_ -> Objects.equals(k_, k) ? v : k_);
     }
     
     public static <S,V,A> TransformingExtAttrDef<S,V,A>
@@ -96,25 +89,33 @@ public class TransformingExtAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,A> {
     }
 
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.Foldable#start()
+    /**
+     * {@inheritDoc}
      */
-    public A start() { return base.start(); }
+    @Override
+    public A identity() { return base.identity(); }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.EvaluableAttrDef#foldl(java.lang.Object, java.util.Map)
+    /**
+     * {@inheritDoc}
      */
-    public A foldl(final A a, final Map<? extends S,? extends V> m) throws ExtAttrException {
-        return base.foldl(a, m);
+    @Override
+    public A accumulate(final A a, final Map<? extends S,? extends V> m) throws ExtAttrException {
+        return base.accumulate(a, m);
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.EvaluableAttrDef#apply(java.lang.Object)
+    /**
+     * {@inheritDoc}
      */
-    public Iterable<ExtAttrValue> apply(final A a) throws ExtAttrException {
-        return Iterables.transform(base.apply(a), f);
+    @Override
+    public A combine(final A a1, final A a2) throws ExtAttrException {
+        return base.combine(a1, a2);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Stream<ExtAttrValue> apply(final A a) throws ExtAttrException {
+        return base.apply(a).map(f);
     }
 }

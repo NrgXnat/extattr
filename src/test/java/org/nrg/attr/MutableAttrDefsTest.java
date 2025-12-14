@@ -14,10 +14,7 @@ import static org.junit.Assert.*;
 
 import org.junit.Test;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
+
 public class MutableAttrDefsTest {
     /**
      * Test method for {@link MutableAttrDefs#add(ExtAttrDef)}.

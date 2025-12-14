@@ -9,34 +9,32 @@
 package org.nrg.attr;
 
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import com.google.common.base.Joiner;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Iterables;
-import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 
-/**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
- */
+
 public class TextWithAttrsAttrDef<S,V>
 extends AbstractExtAttrDef<S,V,Map<S,V>> {
     private final S s;
     private final ImmutableMap<String,S> attrs;
-    private boolean ignoreNull;
+    private final boolean ignoreNull;
     private final ImmutableSet<S> optional;
-    private final Set<S> invalid = Sets.newHashSet();
+    private final Set<S> invalid = new HashSet<>();
 
     public TextWithAttrsAttrDef(final String name, final S s,
             final Map<String,? extends S> m,
             final boolean ignoreNull,
             final Iterable<S> optional) {
         super(name, Iterables.concat(m.values(),
-                null == s ? Collections.<S>emptyList() : Collections.singleton(s)));
+                null == s ? Collections.emptyList() : Collections.singleton(s)));
         this.s = s;
         this.attrs = ImmutableMap.copyOf(m);
         this.ignoreNull = ignoreNull;
@@ -52,14 +50,14 @@ extends AbstractExtAttrDef<S,V,Map<S,V>> {
     public TextWithAttrsAttrDef(final String name, final S s,
             final String[] names, final S[] attrs,
             final boolean ignoreNull) {
-        this(name, s, Utils.zipmap(names, attrs), ignoreNull, Collections.<S>emptyList());
+        this(name, s, Utils.zipmap(names, attrs), ignoreNull, Collections.emptyList());
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.ExtAttrDef#apply(java.lang.Object)
+    /**
+     * {@inheritDoc}
      */
-    public Iterable<ExtAttrValue> apply(final Map<S,V> a) throws NoUniqueValueException {
+    @Override
+    public Stream<ExtAttrValue> apply(final Map<S,V> a) throws NoUniqueValueException {
         final V v = invalid.contains(s) ? null : a.get(s);
         final ImmutableMap.Builder<String,String> attrbuilder = ImmutableMap.builder();
         for (final Map.Entry<String,S> me : attrs.entrySet()) {
@@ -75,15 +73,15 @@ extends AbstractExtAttrDef<S,V,Map<S,V>> {
                 }
             }
         }
-        return Collections.<ExtAttrValue>singleton(new BasicExtAttrValue(getName(),
+        return Stream.of(new BasicExtAttrValue(getName(),
                 null == v ? null : v.toString(), attrbuilder.build()));
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.ExtAttrDef#fold(java.lang.Object, java.util.Map)
+    /**
+     * {@inheritDoc}
      */
-    public Map<S,V> foldl(final Map<S,V> a, final Map<? extends S,? extends V> m)
+    @Override
+    public Map<S,V> accumulate(final Map<S,V> a, final Map<? extends S,? extends V> m)
             throws ExtAttrException {
         if (null != s) {
             foldone(a, s, m.get(s));
@@ -92,6 +90,14 @@ extends AbstractExtAttrDef<S,V,Map<S,V>> {
             foldone(a, sa, m.get(sa));
         }
         return a;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Map<S, V> combine(Map<S, V> a1, Map<S, V> a2) throws ExtAttrException {
+        return accumulate(a1, a2);
     }
 
     /**
@@ -125,12 +131,16 @@ extends AbstractExtAttrDef<S,V,Map<S,V>> {
         a.put(si, vi);
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.ExtAttrDef#start()
+    /**
+     * {@inheritDoc}
      */
-    public Map<S,V> start() { return Maps.<S,V>newHashMap(); }
+    @Override
+    public Map<S,V> identity() { return new LinkedHashMap<>(); }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public String toString() {
         final StringBuilder sb = new StringBuilder(super.toString()).append("+");
         Joiner.on(",").appendTo(sb, attrs.entrySet());

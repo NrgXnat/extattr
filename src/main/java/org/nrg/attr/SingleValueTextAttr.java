@@ -10,14 +10,12 @@ package org.nrg.attr;
 
 import java.util.Collections;
 import java.util.Map;
-
-import com.google.common.base.Objects;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * Simple attribute that returns a single text value if present, or
  * throws ConversionFailureException if multiple values are present.
- *
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public class SingleValueTextAttr<S>
         extends AbstractExtAttrDef<S, Object, String> {
@@ -65,32 +63,31 @@ public class SingleValueTextAttr<S>
         this.format = format;
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.AbstractExtAttrDef#apply(java.lang.String)
+    /**
+     * {@inheritDoc}
      */
-    public final Iterable<ExtAttrValue> apply(final String a) throws ExtAttrException {
+    @Override
+    public final Stream<ExtAttrValue> apply(final String a) throws ExtAttrException {
         return applyString(a);
     }
 
-    /*
-     * (non-Javadoc)
-     * @see java.lang.Object#equals(java.lang.Object)
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public boolean equals(final Object o) {
-        if (o instanceof SingleValueTextAttr) {
-            final SingleValueTextAttr<?> oa = (SingleValueTextAttr<?>) o;
+        if (o instanceof SingleValueTextAttr<?> oa) {
             return getName().equals(oa.getName()) && attr.equals(oa.attr);
         } else {
             return false;
         }
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.ExtAttrDef#fold(java.lang.Object, java.util.Map)
+    /**
+     * {@inheritDoc}
      */
-    public String foldl(final String a, final Map<? extends S, ?> m)
+    @Override
+    public String accumulate(final String a, final Map<? extends S, ?> m)
             throws NoUniqueValueException {
         final Object vo = m.get(attr);
         if (null == vo && !allowNull) {
@@ -104,19 +101,33 @@ public class SingleValueTextAttr<S>
         }
     }
 
-    /*
-     * (non-Javadoc)
-     * @see java.lang.Object#hashCode()
+    /**
+     * {@inheritDoc}
      */
-    public int hashCode() {
-        return Objects.hashCode(getName(), attr);
+    @Override
+    public String combine(final String a1, final String a2) throws ExtAttrException {
+        if (Objects.equals(a1, a2) || null == a2) {
+            return a1;
+        } else if (null == a1) {
+            return a2;
+        } else {
+            throw new NoUniqueValueException(getName(), new String[]{a1, a2});
+        }
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.ExtAttrDef#start()
+    /**
+     * {@inheritDoc}
      */
-    public String start() {
+    @Override
+    public int hashCode() {
+        return Objects.hash(getName(), attr);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String identity() {
         return null;
     }
 }

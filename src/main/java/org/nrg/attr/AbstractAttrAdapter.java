@@ -14,17 +14,13 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import com.google.common.collect.Iterables;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
+import java.util.stream.Stream;
 
 /**
  * Organizes conversion from native attributes (those found in
  * a data file format, such as DICOM or ECAT), with attribute index
  * type S and value type V, to external attributes with type
  * ExtAttrValue.
- *
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public abstract class AbstractAttrAdapter<S, V> implements AttrAdapter<S, V> {
     private final MutableAttrDefs<S> _attrDefs;
@@ -35,65 +31,70 @@ public abstract class AbstractAttrAdapter<S, V> implements AttrAdapter<S, V> {
         add(attrs);
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.AttrAdapter#add(org.nrg.attr.AttrDefs<S>[])
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public final void add(final AttrDefs<S>... attrs) {
         _attrDefs.add(attrs);
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.AttrAdapter#add(org.nrg.attr.ExtAttrDef<S>[])
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public final void add(final ExtAttrDef<S>... attrs) {
         add(Arrays.asList(attrs));
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.AttrAdapter#add(java.lang.Iterable)
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public final void add(final Iterable<? extends ExtAttrDef<S>> attrs) {
         for (final ExtAttrDef<S> a : attrs) {
             _attrDefs.add(a);
         }
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.AttrAdapter#getValues(java.util.Map)
+    /**
+     * {@inheritDoc}
      */
-    public final List<ExtAttrValue> getValues(final Map<ExtAttrDef<S>, Throwable> failed)
-            throws ExtAttrException {
-        return getValuesGiven(Collections.<S, V>emptyMap(), failed);
+    @Override
+    public final List<ExtAttrValue> getValues() throws ExtAttrException {
+        return getValuesGiven(Collections.emptyMap());
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.AttrAdapter#getValuesGiven(java.util.Map, java.util.Map)
+    /**
+     * {@inheritDoc}
      */
-    @SuppressWarnings("unchecked")
-    public final List<ExtAttrValue> getValuesGiven(final Map<S, V> given,
-                                                   final Map<ExtAttrDef<S>, Throwable> failed) {
-        final Map<S, ConversionFailureException> failures = Maps.newLinkedHashMap();
-        final List<ExtAttrValue> values = Lists.newArrayList();
-        for (final ExtAttrDef<S> ea : _attrDefs) {
-            try {
-                Iterables.addAll(values,
-                                 ((EvaluableAttrDef<S, V, ?>) ea).foldl(getUniqueCombinationsGivenValues(given, ea.getAttrs(), failures)));
-            } catch (Throwable t) {
-                failed.put(ea, t);
+    @Override
+    public final List<ExtAttrValue> getValuesGiven(
+            final Map<S, V> given
+    ) throws ExtAttrException {
+        try {
+            return _attrDefs.stream()
+                    .flatMap(ea -> {
+                        try {
+                            return ((EvaluableAttrDef<S, V, ?>) ea).reduce(getUniqueCombinationsGivenValues(given, ea.getAttrs()));
+                        } catch (ExtAttrException e) {
+                            throw new RuntimeException(e);
+                        }
+                    })
+                    .toList();
+        } catch (RuntimeException err) {
+            if (err.getCause() instanceof ExtAttrException e) {
+                throw e;
+            } else {
+                throw err;
             }
         }
-        return values;
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.AttrAdapter#remove(S[])
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public final int remove(final S... nativeAttrs) {
         int removed = 0;
         for (final S attr : nativeAttrs) {
@@ -102,10 +103,10 @@ public abstract class AbstractAttrAdapter<S, V> implements AttrAdapter<S, V> {
         return removed;
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.attr.AttrAdapter#remove(java.lang.String[])
+    /**
+     * {@inheritDoc}
      */
+    @Override
     public final int remove(final String... attrNames) {
         int removed = 0;
         for (final String name : attrNames) {
@@ -114,11 +115,21 @@ public abstract class AbstractAttrAdapter<S, V> implements AttrAdapter<S, V> {
         return removed;
     }
 
-    protected abstract Collection<Map<S, V>>
-    getUniqueCombinationsGivenValues(Map<S, V> given, Collection<S> attrs, Map<S, ConversionFailureException> failed);
+    /**
+     * Get all combinations of values of the listed native attributes that may be used
+     * to derive values for this external attributes, given a map of underlying native attribute values.
+     * @param given native attribute values
+     * @param attrs indices of native attributes to consider
+     * @return value combinations of the requested attributes
+     */
+    protected abstract Stream<Map<S, V>>
+    getUniqueCombinationsGivenValues(Map<S, V> given, Collection<S> attrs);
 
+    /**
+     * Get the external attributes derived using this adapter.
+     * @return external attributes
+     */
     protected final MutableAttrDefs<S> getDefs() {
         return _attrDefs;
     }
-
 }

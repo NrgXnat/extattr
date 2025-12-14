@@ -11,7 +11,7 @@ package org.nrg.attr;
 import java.util.Map;
 
 /**
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
+ * Value type for an external attribute.
  */
 public interface ExtAttrValue {
     /**

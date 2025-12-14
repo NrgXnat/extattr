@@ -10,13 +10,11 @@ package org.nrg.attr;
 
 import java.util.Collections;
 import java.util.Map;
-
-import com.google.common.base.Objects;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * ExtAttrDef that always produces a fixed value.
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
  */
 public class ConstantAttrDef<S>
 extends AbstractExtAttrDef<S,Object,Object> {
@@ -45,35 +43,40 @@ extends AbstractExtAttrDef<S,Object,Object> {
     /**
      * {@inheritDoc}
      */
-    public Object start() { return null; }
+    public Object identity() { return null; }
 
     /**
      * {@inheritDoc}
      */
-    public Object foldl(final Object o, final Map<? extends S,?> m) {
+    public Object accumulate(final Object o, final Map<? extends S,?> m) {
         return null;
     }
 
     /**
      * {@inheritDoc}
      */
-    public Iterable<ExtAttrValue> apply(final Object object) {
-        return Collections.singleton(v);
+    @Override
+    public Object combine(Object a1, Object a2) { return null; }
+
+    /**
+     * {@inheritDoc}
+     */
+    public Stream<ExtAttrValue> apply(final Object object) {
+        return Stream.of(v);
     }
 
     /**
      * {@inheritDoc}
      */
     public int hashCode() {
-        return Objects.hashCode(getName(), v);
+        return Objects.hash(getName(), v);
     }
 
     /**
      * {@inheritDoc}
      */
     public boolean equals(final Object o) {
-        if (o instanceof ConstantAttrDef) {
-            final ConstantAttrDef<?> oav = (ConstantAttrDef<?>)o;
+        if (o instanceof ConstantAttrDef<?> oav) {
             return getName().equals(oav.getName()) && v.equals(oav.v);
         } else {
             return false;

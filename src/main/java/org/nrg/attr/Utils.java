@@ -10,6 +10,7 @@ package org.nrg.attr;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.Serial;
 import java.io.Serializable;
 import java.nio.file.Paths;
 import java.util.Arrays;
@@ -22,16 +23,14 @@ import java.util.Map;
 
 /**
  * Collection of utility functions more or less related to attribute processing
- *
- * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 @SuppressWarnings("unused")
 public final class Utils {
-    private Utils() {
-    }        // prevent instantiation
+    private Utils() {}        // prevent instantiation
 
     public static class NotRootDir extends Exception {
-        private static final long serialVersionUID = 1L;
+        @Serial
+        private static final long serialVersionUID = -1323324756250344013L;
 
         NotRootDir(final File notparent, final File file) {
             super("URI for " + file.getPath() + " cannot be constructed relative to " + notparent.getPath());
@@ -124,10 +123,10 @@ public final class Utils {
             implements Comparator<String>, Serializable {
         private static final long serialVersionUID = 7748262008072773193L;
 
-        /*
-         * (non-Javadoc)
-         * @see java.util.Comparator#compare(java.lang.Object, java.lang.Object)
+        /**
+         * {@inheritDoc}
          */
+        @Override
         public int compare(final String o1, final String o2) {
             try {
                 final int i1 = Integer.parseInt(o1);
@@ -138,18 +137,16 @@ public final class Utils {
             }
         }
 
-        /*
-         * (non-Javadoc)
-         * @see java.lang.Object#equals(java.lang.Object)
+        /**
+         * {@inheritDoc}
          */
         @Override
         public boolean equals(final Object o) {
             return o instanceof MaybeNumericStringComparator;
         }
 
-        /*
-         * (non-Javadoc)
-         * @see java.lang.Object#hashCode()
+        /**
+         * inheritDoc
          */
         @Override
         public int hashCode() {
