@@ -9,24 +9,25 @@
 package org.nrg.attr;
 
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import com.google.common.base.Joiner;
-import com.google.common.base.Strings;
-import com.google.common.collect.ImmutableSet;
+import java.util.stream.StreamSupport;
 
 
 public abstract class AbstractExtAttrDef<S,V,A>
 implements ExtAttrDef<S>,EvaluableAttrDef<S,V,A> {
-    final private ImmutableSet<S> attrs;
+    final private Set<S> attrs;
     final private Set<S> optional = new LinkedHashSet<>();
     final private String name;
 
     protected AbstractExtAttrDef(final String name, final Iterable<S> attrs) {
-        this.attrs = ImmutableSet.copyOf(attrs);
+        this.attrs = attrs instanceof Collection<S> collection ?
+                Set.copyOf(collection) :
+                StreamSupport.stream(attrs.spliterator(), false).collect(Collectors.toUnmodifiableSet());
         this.name = name;
     }
 
@@ -57,7 +58,7 @@ implements ExtAttrDef<S>,EvaluableAttrDef<S,V,A> {
      * @throws ExtAttrException When an error occurs trying to apply the submitted value.
      */
     protected Stream<ExtAttrValue> applyString(final String value) throws ExtAttrException {
-        if (Strings.isNullOrEmpty(value)) {
+        if (null == value || value.isEmpty()) {
             throw new NoUniqueValueException(getName());
         } else {
             return Stream.of(new BasicExtAttrValue(name, value));
@@ -167,9 +168,10 @@ implements ExtAttrDef<S>,EvaluableAttrDef<S,V,A> {
      */
     @Override
     public String toString() {
-        final StringBuilder sb = new StringBuilder(super.toString());
-        sb.append(":").append(getName()).append("(");
-        Joiner.on(",").appendTo(sb, getAttrs());
-        return sb.append(")").toString();
+        return super.toString() + ":" + getName() + "(" +
+                getAttrs().stream()
+                        .map(Object::toString)
+                        .collect(Collectors.joining(",")) +
+                ")";
     }
 }

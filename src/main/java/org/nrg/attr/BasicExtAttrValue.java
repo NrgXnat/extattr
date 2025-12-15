@@ -10,17 +10,15 @@ package org.nrg.attr;
 
 import java.lang.IllegalArgumentException;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
-
-import com.google.common.collect.LinkedHashMultimap;
-import com.google.common.collect.Multimap;
-import com.google.common.collect.SetMultimap;
 
 
 /**
@@ -149,11 +147,15 @@ public final class BasicExtAttrValue implements ExtAttrValue {
     }
 
     private static Map<String, String> mergeAttrs(final String separator, final Stream<ExtAttrValue> values) {
-        final SetMultimap<String, String> vals = values
+        final Map<String, Set<String>> vals = values
                 .flatMap(v -> v.getAttrs().entrySet().stream())
-                .collect(LinkedHashMultimap::create, (m, e) -> m.put(e.getKey(), e.getValue()), Multimap::putAll);
+                .collect(Collectors.groupingBy(
+                        Map.Entry::getKey,
+                        LinkedHashMap::new,
+                        Collectors.mapping(Map.Entry::getValue, Collectors.toCollection(LinkedHashSet::new))
+                ));
 
-        return vals.asMap().entrySet().stream()
+        return vals.entrySet().stream()
                 .filter(vme -> null != vme.getValue())
                 .collect(Collectors.toMap(Map.Entry::getKey, vme -> String.join(separator, vme.getValue())));
     }

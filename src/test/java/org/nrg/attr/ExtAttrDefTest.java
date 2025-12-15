@@ -22,16 +22,13 @@ import java.util.stream.Stream;
 
 import org.junit.Test;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
-
 
 public class ExtAttrDefTest {
     public final static String                        A_VALUE  = "a-value";
     public final static String                        B_VALUE  = "b-value";
     public final static String                        C_VALUE  = "c-value";
-    public final static Map<NativeAttr, String>       values   = ImmutableMap.of(NativeAttr.A, A_VALUE, NativeAttr.B, B_VALUE, NativeAttr.C, C_VALUE);
-    public final static List<Map<NativeAttr, String>> valslist = ImmutableList.of(values);
+    public final static Map<NativeAttr, String>       values   = Map.of(NativeAttr.A, A_VALUE, NativeAttr.B, B_VALUE, NativeAttr.C, C_VALUE);
+    public final static List<Map<NativeAttr, String>> valslist = List.of(values);
 
     /**
      * Test method for {@link EvaluableAttrDef#reduce(Stream)}.
@@ -53,7 +50,7 @@ public class ExtAttrDefTest {
     public final void testTextWithAttributesConvert() throws ExtAttrException {
         final EvaluableAttrDef<NativeAttr, String, ?> twa =
                 new TextWithAttrsAttrDef<>("A", NativeAttr.A,
-                                           ImmutableMap.of("B", NativeAttr.B, "C", NativeAttr.C), false,
+                                           Map.of("B", NativeAttr.B, "C", NativeAttr.C), false,
                                            Collections.<NativeAttr>emptySet());
         final List<ExtAttrValue> vals = twa.reduce(valslist.stream()).toList();
         assertEquals(1, vals.size());
@@ -97,7 +94,7 @@ public class ExtAttrDefTest {
     public final void testGetAttrs() {
         final ExtAttrDef<NativeAttr> twa =
                 new TextWithAttrsAttrDef<NativeAttr, String>("attributes", NativeAttr.A,
-                                                             ImmutableMap.of("B", NativeAttr.B, "C", NativeAttr.C), false,
+                                                             Map.of("B", NativeAttr.B, "C", NativeAttr.C), false,
                                                              Collections.<NativeAttr>emptySet());
         final Collection<NativeAttr> attrs = twa.getAttrs();
         assertEquals(3, attrs.size());

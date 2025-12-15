@@ -11,15 +11,11 @@ package org.nrg.attr;
 import java.util.*;
 import java.util.stream.Stream;
 
-import com.google.common.collect.Iterators;
-import com.google.common.collect.LinkedHashMultimap;
-import com.google.common.collect.Multimap;
-
 /**
  * Describes a group of external attributes and their conversions from native fields
  */
 public class MutableAttrDefs<S> implements AttrDefs<S> {
-    final private Multimap<String, ExtAttrDef<S>> extAttrs = LinkedHashMultimap.create();
+    final private Map<String, Collection<ExtAttrDef<S>>> extAttrs = new LinkedHashMap<>();
     final private SortedSet<S> nativeAttrs;
 
     private static final String LINE_SEPARATOR = System.lineSeparator();
@@ -76,7 +72,7 @@ public class MutableAttrDefs<S> implements AttrDefs<S> {
      */
     public ExtAttrDef<S> add(ExtAttrDef<S> a) {
         synchronized (this) {
-            extAttrs.put(a.getName(), a);
+            extAttrs.computeIfAbsent(a.getName(), k -> new ArrayList<>()).add(a);
             nativeAttrs.addAll(a.getAttrs());
         }
         return a;
@@ -146,7 +142,9 @@ public class MutableAttrDefs<S> implements AttrDefs<S> {
      */
     @Override
     public Iterator<ExtAttrDef<S>> iterator() {
-        return Iterators.unmodifiableIterator(extAttrs.values().iterator());
+        return extAttrs.values().stream()
+                .flatMap(Collection::stream)
+                .iterator();
     }
 
     /**
@@ -154,7 +152,8 @@ public class MutableAttrDefs<S> implements AttrDefs<S> {
      */
     @Override
     public Stream<ExtAttrDef<S>> stream() {
-        return extAttrs.values().stream();
+        return extAttrs.values().stream()
+                .flatMap(Collection::stream);
     }
 
     /**
@@ -168,19 +167,23 @@ public class MutableAttrDefs<S> implements AttrDefs<S> {
         int count = 0;
 
         synchronized (this) {
-            for (final Iterator<Map.Entry<String, ExtAttrDef<S>>> i = extAttrs.entries().iterator(); i.hasNext(); ) {
-                final Map.Entry<String, ExtAttrDef<S>> e = i.next();
-                if (e.getValue().getAttrs().contains(attr)) {
-                    i.remove();
-                    count++;
+            for (final Iterator<Map.Entry<String, Collection<ExtAttrDef<S>>>> mapIter = extAttrs.entrySet().iterator(); mapIter.hasNext(); ) {
+                final Map.Entry<String, Collection<ExtAttrDef<S>>> entry = mapIter.next();
+                final Iterator<ExtAttrDef<S>> collectionIter = entry.getValue().iterator();
+                while (collectionIter.hasNext()) {
+                    if (collectionIter.next().getAttrs().contains(attr)) {
+                        collectionIter.remove();
+                        count++;
+                    }
+                }
+                if (entry.getValue().isEmpty()) {
+                    mapIter.remove();
                 }
             }
 
             // Rebuild the native attributes set
             nativeAttrs.clear();
-            for (final ExtAttrDef<S> ea : this) {
-                nativeAttrs.addAll(ea.getAttrs());
-            }
+            this.stream().map(ExtAttrDef::getAttrs).forEach(nativeAttrs::addAll);
         }
 
         return count;
@@ -194,7 +197,8 @@ public class MutableAttrDefs<S> implements AttrDefs<S> {
      * @return The number of attributes removed (1 if present, 0 otherwise)
      */
     public int remove(String name) {
-        return extAttrs.removeAll(name).isEmpty() ? 0 : 1;
+        final Collection<ExtAttrDef<S>> removed = extAttrs.remove(name);
+        return (removed == null || removed.isEmpty()) ? 0 : 1;
     }
 
     /**
@@ -204,9 +208,8 @@ public class MutableAttrDefs<S> implements AttrDefs<S> {
     public String toString() {
         final StringBuilder sb = new StringBuilder(super.toString());
         sb.append(LINE_SEPARATOR);
-        for (final ExtAttrDef<S> ead : extAttrs.values()) {
-            sb.append("  ").append(ead).append(LINE_SEPARATOR);
-        }
+        extAttrs.values().stream().flatMap(Collection::stream)
+                .forEach(ead -> sb.append("  ").append(ead).append(LINE_SEPARATOR));
         return sb.toString();
     }
 }

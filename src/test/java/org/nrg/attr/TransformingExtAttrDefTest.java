@@ -12,9 +12,9 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
-import com.google.common.collect.ImmutableMap;
 
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 
 
@@ -66,11 +66,11 @@ public class TransformingExtAttrDefTest {
     @Test
     public void testWrapTextMap() throws ExtAttrException {
         final EvaluableAttrDef<NativeAttr,?,?> a = new ConstantAttrDef<NativeAttr>("foo", "bar");
-        final EvaluableAttrDef<NativeAttr,?,?> a1 = TransformingExtAttrDef.wrapTextMap(a, ImmutableMap.of("bar", "baz"));
+        final EvaluableAttrDef<NativeAttr,?,?> a1 = TransformingExtAttrDef.wrapTextMap(a, Map.of("bar", "baz"));
         final List<String> a1vals = a1.apply(null).map(ExtAttrValue::getText).toList();
         assertEquals(1, a1vals.size());
         assertEquals("baz", a1vals.getFirst());
-        final EvaluableAttrDef<NativeAttr,?,?> a2 = TransformingExtAttrDef.wrapTextMap(a, ImmutableMap.of("baz", "yak"));
+        final EvaluableAttrDef<NativeAttr,?,?> a2 = TransformingExtAttrDef.wrapTextMap(a, Map.of("baz", "yak"));
         final List<String> a2vals = a2.apply(null).map(ExtAttrValue::getText).toList();
         assertEquals(1, a2vals.size());
         assertEquals("bar", a2vals.getFirst());

@@ -11,9 +11,6 @@ package org.nrg.attr;
 import java.util.*;
 import java.util.stream.Stream;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Iterators;
-
 /**
  * Stub native attribute type used for unit tests
  */
@@ -59,7 +56,7 @@ public record NativeAttr(String name) implements Comparable<NativeAttr> {
 
         @Override
         public Iterator<ExtAttrDef<S>> iterator() {
-            return Iterators.unmodifiableIterator(defs.values().iterator());
+            return Collections.unmodifiableCollection(defs.values()).iterator();
         }
 
         @Override
@@ -77,7 +74,7 @@ public record NativeAttr(String name) implements Comparable<NativeAttr> {
     public static final ExtAttrDef<NativeAttr> fextA = new SingleValueTextAttr<>("ext-A", NativeAttr.A);
     public static final ExtAttrDef<NativeAttr> fextC_BA =
         new TextWithAttrsAttrDef<NativeAttr,String>("ext-C", NativeAttr.C,
-                ImmutableMap.of("B", NativeAttr.B, "A", NativeAttr.A), true,
+                Map.of("B", NativeAttr.B, "A", NativeAttr.A), true,
                 Collections.emptySet());
 
     public static final SampleAttrDefSet<NativeAttr,Float> frads = new SampleAttrDefSet<>(fextA, fextC_BA);

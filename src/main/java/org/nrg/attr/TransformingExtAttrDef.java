@@ -13,8 +13,6 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-import com.google.common.collect.ImmutableMap;
-
 
 public class TransformingExtAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,A> {
     private final EvaluableAttrDef<S,V,A> base;
@@ -58,7 +56,7 @@ public class TransformingExtAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,A> {
     wrap(final EvaluableAttrDef<S,V,A> base,
             final String k1, final String v1,
             final String k2, final String v2) {
-        return wrapTextMap(base, ImmutableMap.of(k1, v1, k2, v2));
+        return wrapTextMap(base, Map.of(k1, v1, k2, v2));
     }
 
     public static <S,V,A> TransformingExtAttrDef<S,V,A>
@@ -66,7 +64,7 @@ public class TransformingExtAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,A> {
             final String k1, final String v1,
             final String k2, final String v2,
             final String k3, final String v3) {
-        return wrapTextMap(base, ImmutableMap.of(k1, v1, k2, v2, k3, v3));
+        return wrapTextMap(base, Map.of(k1, v1, k2, v2, k3, v3));
     }
 
     public static <S,V,A> TransformingExtAttrDef<S,V,A>
@@ -75,7 +73,7 @@ public class TransformingExtAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,A> {
             final String k2, final String v2,
             final String k3, final String v3,
             final String k4, final String v4) {
-        return wrapTextMap(base, ImmutableMap.of(k1, v1, k2, v2, k3, v3, k4, v4));
+        return wrapTextMap(base, Map.of(k1, v1, k2, v2, k3, v3, k4, v4));
     }
 
     public static <S,V,A> TransformingExtAttrDef<S,V,A>
@@ -85,7 +83,7 @@ public class TransformingExtAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,A> {
             final String k3, final String v3,
             final String k4, final String v4,
             final String k5, final String v5) {
-        return wrapTextMap(base, ImmutableMap.of(k1, v1, k2, v2, k3, v3, k4, v4, k5, v5));
+        return wrapTextMap(base, Map.of(k1, v1, k2, v2, k3, v3, k4, v4, k5, v5));
     }
 
 

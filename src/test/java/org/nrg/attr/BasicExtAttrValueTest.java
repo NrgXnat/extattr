@@ -20,7 +20,6 @@ import org.junit.Test;
 
 import org.nrg.attr.ExtAttrValue;
 
-import com.google.common.collect.ImmutableMap;
 
 public class BasicExtAttrValueTest {
   @Test
@@ -162,9 +161,9 @@ public class BasicExtAttrValueTest {
   public final void testAttributeMerge() {
       final ExtAttrValue a = new BasicExtAttrValue("var", "A");
       final ExtAttrValue b = new BasicExtAttrValue("var", "B",
-              ImmutableMap.of("attr1", "foo", "attr2", "bar"));
+              Map.of("attr1", "foo", "attr2", "bar"));
       final ExtAttrValue c = new BasicExtAttrValue("var", "C",
-              ImmutableMap.of("attr2", "baz", "attr3", "moo"));
+              Map.of("attr2", "baz", "attr3", "moo"));
       final ExtAttrValue merged = new BasicExtAttrValue(Arrays.asList(a, b, c));
       assertEquals("var", merged.getName());
       assertEquals("A,B,C", merged.getText());

@@ -8,37 +8,39 @@
  */
 package org.nrg.attr;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import com.google.common.base.Joiner;
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Iterables;
+import java.util.stream.StreamSupport;
 
 
 public class TextWithAttrsAttrDef<S,V>
 extends AbstractExtAttrDef<S,V,Map<S,V>> {
     private final S s;
-    private final ImmutableMap<String,S> attrs;
+    private final Map<String,S> attrs;
     private final boolean ignoreNull;
-    private final ImmutableSet<S> optional;
+    private final Set<S> optional;
     private final Set<S> invalid = new HashSet<>();
 
     public TextWithAttrsAttrDef(final String name, final S s,
             final Map<String,? extends S> m,
             final boolean ignoreNull,
             final Iterable<S> optional) {
-        super(name, Iterables.concat(m.values(),
-                null == s ? Collections.emptyList() : Collections.singleton(s)));
+        super(name, Stream.concat(
+                m.values().stream(),
+                null == s ? Stream.empty() : Stream.of(s))
+                .toList());
         this.s = s;
-        this.attrs = ImmutableMap.copyOf(m);
+        this.attrs = Map.copyOf(m);
         this.ignoreNull = ignoreNull;
-        this.optional = ImmutableSet.copyOf(optional);
+        this.optional = optional instanceof Collection<S> collection ?
+                Set.copyOf(collection) :
+                StreamSupport.stream(optional.spliterator(), false).collect(Collectors.toUnmodifiableSet());
     }
 
     public TextWithAttrsAttrDef(final String name, final S s,
@@ -59,13 +61,13 @@ extends AbstractExtAttrDef<S,V,Map<S,V>> {
     @Override
     public Stream<ExtAttrValue> apply(final Map<S,V> a) throws NoUniqueValueException {
         final V v = invalid.contains(s) ? null : a.get(s);
-        final ImmutableMap.Builder<String,String> attrbuilder = ImmutableMap.builder();
+        final Map<String,String> attrValues = new LinkedHashMap<>();
         for (final Map.Entry<String,S> me : attrs.entrySet()) {
             final S sa = me.getValue();
             if (null != sa && !invalid.contains(sa)) {
                 final V va = a.get(sa);
                 if (null != va) {
-                    attrbuilder.put(me.getKey(), va.toString());
+                    attrValues.put(me.getKey(), va.toString());
                 } else if (!ignoreNull && optional.contains(sa)) {
                     invalid.add(sa);
                 } else {
@@ -74,7 +76,7 @@ extends AbstractExtAttrDef<S,V,Map<S,V>> {
             }
         }
         return Stream.of(new BasicExtAttrValue(getName(),
-                null == v ? null : v.toString(), attrbuilder.build()));
+                null == v ? null : v.toString(), attrValues));
     }
 
     /**
@@ -142,8 +144,9 @@ extends AbstractExtAttrDef<S,V,Map<S,V>> {
      */
     @Override
     public String toString() {
-        final StringBuilder sb = new StringBuilder(super.toString()).append("+");
-        Joiner.on(",").appendTo(sb, attrs.entrySet());
-        return sb.toString();
+        return super.toString() + "+" +
+                attrs.entrySet().stream()
+                        .map(Object::toString)
+                        .collect(Collectors.joining(","));
     }
 }

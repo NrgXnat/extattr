@@ -12,11 +12,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 import java.util.Collections;
+import java.util.Map;
 import java.util.List;
 
 import org.junit.Test;
 
-import com.google.common.collect.ImmutableMap;
 
 
 public class LabeledAttrDefTest {
@@ -27,7 +27,7 @@ public class LabeledAttrDefTest {
     public final void testLabeledConvert() throws ExtAttrException {
         final EvaluableAttrDef<NativeAttr,String,?> twa =
                 new TextWithAttrsAttrDef<NativeAttr,String>("attributes", NativeAttr.A,
-                        ImmutableMap.of("B", NativeAttr.B, "C", NativeAttr.C), false,
+                        Map.of("B", NativeAttr.B, "C", NativeAttr.C), false,
                         Collections.<NativeAttr>emptySet());
         final EvaluableAttrDef<NativeAttr,String,?> labeled = LabeledAttrDef.create(twa, "main", "A");
         final List<ExtAttrValue> vals = labeled.reduce(ExtAttrDefTest.valslist.stream()).toList();

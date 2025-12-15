@@ -9,10 +9,9 @@
 package org.nrg.attr;
 
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Stream;
-
-import com.google.common.collect.ImmutableMap;
 
 public class LabeledAttrDef<S,V,A>
 extends AbstractExtAttrDef<S,V,A> {
@@ -69,8 +68,11 @@ extends AbstractExtAttrDef<S,V,A> {
     @Override
     public Stream<ExtAttrValue> apply(final A a) throws ExtAttrException {
         return base.apply(a)
-                .map(v -> new BasicExtAttrValue(v.getName(), v.getText(),
-                        ImmutableMap.<String,String>builder().putAll(labels).putAll(v.getAttrs()).build()))
+                .map(v -> {
+                    final Map<String,String> merged = new LinkedHashMap<>(labels);
+                    merged.putAll(v.getAttrs());
+                    return new BasicExtAttrValue(v.getName(), v.getText(), merged);
+                })
                 .map(ExtAttrValue.class::cast);
     }
 }

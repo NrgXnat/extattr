@@ -16,6 +16,7 @@ import static org.junit.Assert.fail;
 
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,16 +25,16 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 import org.junit.Test;
 
-import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 
 
 public class AbstractAttrAdapterTest {
     public static final class MapAttrAdapter<S,V> extends AbstractAttrAdapter<S,V> {
-        final Map<String,Map<S,V>> vals = Maps.newHashMap();
+        final Map<String,Map<S,V>> vals = new HashMap<>();
 
         public MapAttrAdapter(final MutableAttrDefs<S> ad, final AttrDefs<S>...attrs) {
             super(ad, attrs);
@@ -44,7 +45,7 @@ public class AbstractAttrAdapterTest {
                 final Map<S,V> given,
                 final Collection<S> attrs
         ) {
-            final Set<Map<S,V>> matching = Sets.newHashSet();
+            final Set<Map<S,V>> matching = new HashSet<>();
             FILES: for (final Map<S,V> data : vals.values()) {
                 for (Map.Entry<? extends S,? extends V> e : given.entrySet()) {
                     if (!e.getValue().equals(data.get(e.getKey()))) {
@@ -54,9 +55,9 @@ public class AbstractAttrAdapterTest {
                 matching.add(data);
             }
 
-            final Set<Map<S,V>> combs = Sets.newHashSet();
+            final Set<Map<S,V>> combs = new HashSet<>();
             for (final Map<S,V> match : matching) {
-                final Map<S,V> vals = Maps.newHashMap();
+                final Map<S,V> vals = new HashMap<>();
                 for (final S s : attrs) {
                     if (match.containsKey(s)) {
                         vals.put(s, match.get(s));
@@ -134,10 +135,10 @@ public class AbstractAttrAdapterTest {
     public final void testRemoveStringArray() {
         final MapAttrAdapter<NativeAttr,Float> aa = new MapAttrAdapter<NativeAttr,Float>(new MutableAttrDefs<NativeAttr>(), NativeAttr.frads);
         assertNotNull(aa.getDefs());
-        assertTrue(Sets.newHashSet(aa.getDefs()).contains(NativeAttr.fextA));
+        assertTrue(StreamSupport.stream(aa.getDefs().spliterator(), false).collect(Collectors.toSet()).contains(NativeAttr.fextA));
         aa.remove(new String[]{"ext-A"});
-        assertFalse(Sets.newHashSet(aa.getDefs()).contains(NativeAttr.fextA));
-        assertTrue(Sets.newHashSet(aa.getDefs()).contains(NativeAttr.fextC_BA));
+        assertFalse(StreamSupport.stream(aa.getDefs().spliterator(), false).collect(Collectors.toSet()).contains(NativeAttr.fextA));
+        assertTrue(StreamSupport.stream(aa.getDefs().spliterator(), false).collect(Collectors.toSet()).contains(NativeAttr.fextC_BA));
     }
 
     /**
@@ -149,19 +150,19 @@ public class AbstractAttrAdapterTest {
     public final void testRemoveSArray() {
         final MapAttrAdapter<NativeAttr,Float> aa = new MapAttrAdapter<NativeAttr,Float>(new MutableAttrDefs<NativeAttr>(), NativeAttr.frads);
         assertNotNull(aa.getDefs());
-        assertTrue(Sets.newHashSet(aa.getDefs()).contains(NativeAttr.fextC_BA));
+        assertTrue(StreamSupport.stream(aa.getDefs().spliterator(), false).collect(Collectors.toSet()).contains(NativeAttr.fextC_BA));
         aa.remove(new NativeAttr[]{NativeAttr.C});
-        assertFalse(Sets.newHashSet(aa.getDefs()).contains(NativeAttr.fextC_BA));
-        assertTrue(Sets.newHashSet(aa.getDefs()).contains(NativeAttr.fextA));
+        assertFalse(StreamSupport.stream(aa.getDefs().spliterator(), false).collect(Collectors.toSet()).contains(NativeAttr.fextC_BA));
+        assertTrue(StreamSupport.stream(aa.getDefs().spliterator(), false).collect(Collectors.toSet()).contains(NativeAttr.fextA));
         aa.remove(new NativeAttr[]{NativeAttr.A});
-        assertFalse(Sets.newHashSet(aa.getDefs()).contains(NativeAttr.fextA));
+        assertFalse(StreamSupport.stream(aa.getDefs().spliterator(), false).collect(Collectors.toSet()).contains(NativeAttr.fextA));
         assertTrue(aa.getDefs().getNativeAttrs().isEmpty());
 
         aa.add(NativeAttr.frads);
-        assertTrue(Sets.newHashSet(aa.getDefs()).contains(NativeAttr.fextA));
-        assertTrue(Sets.newHashSet(aa.getDefs()).contains(NativeAttr.fextC_BA));
+        assertTrue(StreamSupport.stream(aa.getDefs().spliterator(), false).collect(Collectors.toSet()).contains(NativeAttr.fextA));
+        assertTrue(StreamSupport.stream(aa.getDefs().spliterator(), false).collect(Collectors.toSet()).contains(NativeAttr.fextC_BA));
         aa.remove(new NativeAttr[]{NativeAttr.A});	// both ExtAttrDefs use A, so both will be removed.
-        assertTrue(Sets.newHashSet(aa.getDefs()).isEmpty());
+        assertTrue(StreamSupport.stream(aa.getDefs().spliterator(), false).collect(Collectors.toSet()).isEmpty());
         assertTrue(aa.getDefs().getNativeAttrs().isEmpty());
     }
 
@@ -273,7 +274,7 @@ public class AbstractAttrAdapterTest {
         aa.put(f2, NativeAttr.C, 2.0f);
         aa.put(f3, NativeAttr.C, 2.1f);
 
-        final Map<NativeAttr,Float> given = Maps.newHashMap();
+        final Map<NativeAttr,Float> given = new HashMap<>();
         given.put(NativeAttr.C, 2.0f);
         final Collection<ExtAttrValue> vals = aa.getValuesGiven(given);
 
@@ -310,8 +311,8 @@ public class AbstractAttrAdapterTest {
 		aa.put(f2, NativeAttr.C, 2.0f);
 		aa.put(f3, NativeAttr.C, 2.1f);
 
-		final Map<ExtAttrDef<NativeAttr>,Exception> failures = Maps.newLinkedHashMap();
-		final Map<NativeAttr,Float> given = Maps.newLinkedHashMap();
+		final Map<ExtAttrDef<NativeAttr>,Exception> failures = new LinkedHashMap<>();
+		final Map<NativeAttr,Float> given = new LinkedHashMap<>();
 		given.put(NativeAttr.C, 2.0f);
 		final List<Set<ExtAttrValue>> vals = aa.getMultipleValuesGiven(new HashMap<NativeAttr,Float>(), failures);
 		assertTrue(failures.isEmpty());
@@ -338,10 +339,10 @@ public class AbstractAttrAdapterTest {
 		final ExtAttrDef<NativeAttr> extB = new SingleValueTextAttr<NativeAttr>("ext-B", NativeAttr.B);
 		aa.add(extB);
 
-		final Map<ExtAttrDef<NativeAttr>,Exception> failures = Maps.newLinkedHashMap();
-		final Map<NativeAttr,Float> given = Maps.newLinkedHashMap();
+		final Map<ExtAttrDef<NativeAttr>,Exception> failures = new LinkedHashMap<>();
+		final Map<NativeAttr,Float> given = new LinkedHashMap<>();
 		final List<Set<ExtAttrValue>> vals = aa.getMultipleValuesGiven(given, failures);
-		final Set<String> names = Sets.newHashSet();
+		final Set<String> names = new HashSet<>();
 		for (final Set<ExtAttrValue> vs : vals) {
 			for (final ExtAttrValue v : vs) {
 				assertFalse(v.equals(extB));
@@ -366,8 +367,8 @@ public class AbstractAttrAdapterTest {
 		final ExtAttrDef<NativeAttr> concat = new ConcatAttrDef<NativeAttr,Float>("concat", NativeAttr.A, NativeAttr.B, NativeAttr.C);
 		aa.add(concat);
 
-		final Map<ExtAttrDef<NativeAttr>,Exception> failures = Maps.newLinkedHashMap();
-		final Map<NativeAttr,Float> given = Maps.newLinkedHashMap();
+		final Map<ExtAttrDef<NativeAttr>,Exception> failures = new LinkedHashMap<>();
+		final Map<NativeAttr,Float> given = new LinkedHashMap<>();
 		final List<Set<ExtAttrValue>> vals = aa.getMultipleValuesGiven(given, failures);
 		for (final Set<ExtAttrValue> vs : vals) {
 			assertTrue(vs.isEmpty());
@@ -387,8 +388,8 @@ public class AbstractAttrAdapterTest {
 		final ExtAttrDef<NativeAttr> concat = new OptionalConcatAttrDef<NativeAttr,Float>("concat", NativeAttr.A, NativeAttr.B, NativeAttr.C);
 		aa.add(concat);
 
-		final Map<ExtAttrDef<NativeAttr>,Exception> failures = Maps.newLinkedHashMap();
-		final Map<NativeAttr,Float> given = Maps.newLinkedHashMap();
+		final Map<ExtAttrDef<NativeAttr>,Exception> failures = new LinkedHashMap<>();
+		final Map<NativeAttr,Float> given = new LinkedHashMap<>();
 		final List<Set<ExtAttrValue>> vals = aa.getMultipleValuesGiven(given, failures);
 		for (final Set<ExtAttrValue> vs : vals) {
 			assertTrue(vs.isEmpty());
@@ -410,8 +411,8 @@ public class AbstractAttrAdapterTest {
 		aa.add(concat);
 		concat.makeOptional(NativeAttr.B);
 
-		final Map<ExtAttrDef<NativeAttr>,Exception> failures = Maps.newLinkedHashMap();
-		final Map<NativeAttr,Float> given = Maps.newLinkedHashMap();
+		final Map<ExtAttrDef<NativeAttr>,Exception> failures = new LinkedHashMap<>();
+		final Map<NativeAttr,Float> given = new LinkedHashMap<>();
 		final List<Set<ExtAttrValue>> vals = aa.getMultipleValuesGiven(given, failures);
 		for (final Set<ExtAttrValue> vs : vals) {
 			assertFalse(vs.isEmpty());
@@ -432,8 +433,8 @@ public class AbstractAttrAdapterTest {
 		final ExtAttrDef<NativeAttr> concat = new ConcatAttrDef<NativeAttr,Float>("concat", NativeAttr.A, NativeAttr.C);
 		aa.add(concat);
 
-		final Map<ExtAttrDef<NativeAttr>,Exception> failures = Maps.newLinkedHashMap();
-		final Map<NativeAttr,Float> given = Maps.newLinkedHashMap();
+		final Map<ExtAttrDef<NativeAttr>,Exception> failures = new LinkedHashMap<>();
+		final Map<NativeAttr,Float> given = new LinkedHashMap<>();
 		final List<Set<ExtAttrValue>> vals = aa.getMultipleValuesGiven(given, failures);
 		for (final Set<ExtAttrValue> vs : vals) {
 			assertFalse(vs.isEmpty());
