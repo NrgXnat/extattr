@@ -26,9 +26,9 @@ public class NoUniqueValueException extends ExtAttrException {
   private final String[] values;
 
   private static String[] attrValuesToStrings(final ExtAttrValue[] vals) {
-    String[] values = new String[vals.length];
+    final String[] values = new String[vals.length];
     for (int i = 0; i < vals.length; i++) {
-      StringBuilder sb = new StringBuilder();
+      final StringBuilder sb = new StringBuilder();
       sb.append(vals[i].getText());
       for (final Map.Entry<String,String> me : vals[i].getAttrs().entrySet()) {
         sb.append(" ").append(me.getKey()).append("=").append(me.getValue());

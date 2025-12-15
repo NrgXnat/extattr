@@ -198,7 +198,7 @@ public class MutableAttrDefs<S> implements AttrDefs<S> {
      */
     public int remove(String name) {
         final Collection<ExtAttrDef<S>> removed = extAttrs.remove(name);
-        return (removed == null || removed.isEmpty()) ? 0 : 1;
+        return (null == removed || removed.isEmpty()) ? 0 : 1;
     }
 
     /**

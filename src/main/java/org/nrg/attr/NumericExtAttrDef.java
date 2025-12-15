@@ -64,7 +64,7 @@ public abstract class NumericExtAttrDef<N extends Number,S> extends AbstractExtA
      */
     @Override
     public N combine(final N a1, final N a2) throws ExtAttrException {
-        if (Objects.equals(a1, a2) || a2 == null) {
+        if (Objects.equals(a1, a2) || null == a2) {
             return a1;
         } else if (null == a1) {
             return a2;

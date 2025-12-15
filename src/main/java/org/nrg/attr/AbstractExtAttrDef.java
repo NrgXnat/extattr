@@ -55,7 +55,7 @@ implements ExtAttrDef<S>,EvaluableAttrDef<S,V,A> {
      * Basic apply implementation for subclasses with A=String
      * @param value content
      * @return ExtAttrValue representing the content
-     * @throws ExtAttrException When an error occurs trying to apply the submitted value.
+     * @throws NoUniqueValueException if the value is null or empty
      */
     protected Stream<ExtAttrValue> applyString(final String value) throws ExtAttrException {
         if (null == value || value.isEmpty()) {
@@ -69,7 +69,7 @@ implements ExtAttrDef<S>,EvaluableAttrDef<S,V,A> {
      * Basic apply implementation for subclasses with A=Double
      * @param a content
      * @return ExtAttrValue representing the content
-     * @throws ExtAttrException When an error occurs trying to apply the submitted value.
+     * @throws NoUniqueValueException if the value is null
      */
     protected Stream<ExtAttrValue> applyDouble(final Double a) throws ExtAttrException {
         if (null == a) {
@@ -83,7 +83,7 @@ implements ExtAttrDef<S>,EvaluableAttrDef<S,V,A> {
      * Basic apply implementation for subclasses with A=Integer
      * @param a content
      * @return ExtAttrValue representing the content
-     * @throws ExtAttrException When an error occurs trying to apply the submitted value.
+     * @throws NoUniqueValueException if the value is null
      */
     protected Stream<ExtAttrValue> applyInteger(final Integer a) throws ExtAttrException {
         if (null == a) {

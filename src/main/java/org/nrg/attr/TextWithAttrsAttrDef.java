@@ -18,13 +18,20 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
-
+/**
+ * Attribute definition for external values with text and/or attribute-style values.
+ *
+ * <p><strong>Thread Safety:</strong> This class is <strong>NOT thread-safe</strong>.
+ * Instances maintain mutable state during fold operations and must only be used
+ * from a single thread. Do not share instances across threads or use with parallel streams.</p>
+ */
 public class TextWithAttrsAttrDef<S,V>
 extends AbstractExtAttrDef<S,V,Map<S,V>> {
     private final S s;
     private final Map<String,S> attrs;
     private final boolean ignoreNull;
     private final Set<S> optional;
+    // Mutable state - tracks invalid attributes during reduction (NOT THREAD-SAFE)
     private final Set<S> invalid = new HashSet<>();
 
     public TextWithAttrsAttrDef(final String name, final S s,
@@ -107,7 +114,8 @@ extends AbstractExtAttrDef<S,V,Map<S,V>> {
      * @param a accumulator
      * @param si native attribute index
      * @param vi native attribute value
-     * @throws ExtAttrException
+     * @throws ConversionFailureException if the attribute has a null value and ignoreNull is false
+     * @throws NoUniqueValueException if the attribute has multiple conflicting values
      */
     private void foldone(final Map<S,V> a, final S si, final V vi)
             throws ExtAttrException {

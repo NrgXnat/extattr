@@ -55,7 +55,7 @@ public final class Utils {
         File f = new File(parent, name);
         for (int i = 1; f.exists(); i++) {
             final String trialname;
-            if (suffix == null) {
+            if (null == suffix) {
                 trialname = String.format(nameFormat, name, i);
             } else {
                 final int loc = name.lastIndexOf(suffix);
@@ -106,7 +106,7 @@ public final class Utils {
         final String filePath = file.getCanonicalPath();
 
         int relativeStart;
-        if (root == null) {
+        if (null == root) {
             return Paths.get(filePath).toString();
         } else {
             final String rootPath = root.getCanonicalPath();
