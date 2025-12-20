@@ -56,13 +56,13 @@ public final class Utils {
         for (int i = 1; f.exists(); i++) {
             final String trialname;
             if (null == suffix) {
-                trialname = String.format(nameFormat, name, i);
+                trialname = nameFormat.formatted(name, i);
             } else {
                 final int loc = name.lastIndexOf(suffix);
                 if (loc >= 0) {
-                    trialname = String.format(nameFormat, name.substring(0, loc), i) + suffix;
+                    trialname = nameFormat.formatted(name.substring(0, loc), i) + suffix;
                 } else {
-                    trialname = String.format(nameFormat, name, i);
+                    trialname = nameFormat.formatted(name, i);
                 }
             }
             f = new File(parent, trialname);

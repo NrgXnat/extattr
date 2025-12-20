@@ -33,7 +33,7 @@ public class MultiplexTextAttrDef<S,V> extends AbstractExtAttrDef<S,V,Map<V,V>> 
     @Override
     public Stream<ExtAttrValue> apply(Map<V,V> vs) throws ConversionFailureException {
         return vs.entrySet().stream()
-                .map(e -> new BasicExtAttrValue(String.format(format, e.getKey()),
+                .map(e -> new BasicExtAttrValue(format.formatted(e.getKey()),
                         Objects.toString(e.getValue(), null)))
                 .map(ExtAttrValue.class::cast);
     }

@@ -26,25 +26,18 @@ public class TransformingExtAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,A> {
 
     public static <S,V,A> TransformingExtAttrDef<S,V,A>
     wrap(final EvaluableAttrDef<S,V,A> base, final Function<ExtAttrValue,ExtAttrValue> f) {
-        return new TransformingExtAttrDef<S,V,A>(base, f);
+        return new TransformingExtAttrDef<>(base, f);
     }
 
     public static <S,V,A> TransformingExtAttrDef<S,V,A>
     wrapTextFunction(final EvaluableAttrDef<S,V,A> base, final Function<String,String> f) {
-        return new TransformingExtAttrDef<S,V,A>(base, new Function<ExtAttrValue,ExtAttrValue>() {
-            public ExtAttrValue apply(final ExtAttrValue v) {
-                return new BasicExtAttrValue(v.getName(), f.apply(v.getText()), v.getAttrs());
-            }
-        });
+        return new TransformingExtAttrDef<>(base, v ->
+            new BasicExtAttrValue(v.getName(), f.apply(v.getText()), v.getAttrs()));
     }
     
     public static <S,V,A> TransformingExtAttrDef<S,V,A>
     wrapTextMap(final EvaluableAttrDef<S,V,A> base, final Map<String,String> m) {
-        return wrapTextFunction(base, new Function<String,String>() {
-            public String apply(final String k) {
-                return m.containsKey(k) ? m.get(k) : k;
-            }
-        });
+        return wrapTextFunction(base, k -> m.getOrDefault(k, k));
     }
     
     public static <S,V,A> TransformingExtAttrDef<S,V,A>

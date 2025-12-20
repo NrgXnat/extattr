@@ -93,7 +93,7 @@ public class SingleValueTextAttr<S>
         if (null == vo && !allowNull) {
             throw new NoUniqueValueException(getName());
         }
-        final String vs = null == vo ? null : String.format(format, vo);
+        final String vs = null == vo ? null : format.formatted(vo);
         if (null != a && !a.equals(vs)) {
             throw new NoUniqueValueException(getName(), new String[]{a, vs});
         } else {
