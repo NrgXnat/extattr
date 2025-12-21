@@ -8,11 +8,7 @@
  */
 package org.nrg.attr;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.LinkedHashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -173,5 +169,22 @@ implements ExtAttrDef<S>,EvaluableAttrDef<S,V,A> {
                         .map(Object::toString)
                         .collect(Collectors.joining(",")) +
                 ")";
+    }
+
+    /**
+     * Common combine case: any non-null conflicts throw a NoUniqueValueException
+     * @param a1 accumulator 1
+     * @param a2 accumulator 2
+     * @return the single value if a1 and a2 agree or either is null, null if both are null
+     * @throws NoUniqueValueException if a1 and a2 are both non-null but different
+     */
+    protected A combineUnique(A a1, A a2) throws NoUniqueValueException {
+        if (a1 == null || a1.equals(a2)) {
+            return a2;
+        } else if (a2 == null) {
+            return a1;
+        } else {
+            throw new NoUniqueValueException(getName(), List.of(a1, a2));
+        }
     }
 }

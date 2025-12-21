@@ -8,9 +8,8 @@
  */
 package org.nrg.attr;
 
-import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 
 public abstract class NumericExtAttrDef<N extends Number,S> extends AbstractExtAttrDef<S,Object,N> {
@@ -55,7 +54,7 @@ public abstract class NumericExtAttrDef<N extends Number,S> extends AbstractExtA
         if (null == a || a.equals(n)) {
             return n;
         } else {
-            throw new NoUniqueValueException(this.getName(), Arrays.asList(a, n));
+            throw new NoUniqueValueException(this.getName(), List.of(a, n));
         }
     }
 
@@ -63,14 +62,8 @@ public abstract class NumericExtAttrDef<N extends Number,S> extends AbstractExtA
      * {@inheritDoc}
      */
     @Override
-    public N combine(final N a1, final N a2) throws ExtAttrException {
-        if (Objects.equals(a1, a2) || null == a2) {
-            return a1;
-        } else if (null == a1) {
-            return a2;
-        } else {
-            throw new NoUniqueValueException(this.getName(), Arrays.asList(a1, a2));
-        }
+    public N combine(final N a1, final N a2) throws NoUniqueValueException {
+        return combineUnique(a1, a2);
     }
 
     /**

@@ -105,14 +105,8 @@ public class SingleValueTextAttr<S>
      * {@inheritDoc}
      */
     @Override
-    public String combine(final String a1, final String a2) throws ExtAttrException {
-        if (Objects.equals(a1, a2) || null == a2) {
-            return a1;
-        } else if (null == a1) {
-            return a2;
-        } else {
-            throw new NoUniqueValueException(getName(), new String[]{a1, a2});
-        }
+    public String combine(final String a1, final String a2) throws NoUniqueValueException {
+        return combineUnique(a1, a2);
     }
 
     /**
