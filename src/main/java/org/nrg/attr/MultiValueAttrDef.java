@@ -29,19 +29,21 @@ public class MultiValueAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,Set<A>> {
     public Set<A> identity() { return new LinkedHashSet<>(); }
     
     public Set<A> accumulate(final Set<A> a, final Map<? extends S, ? extends V> m) {
+        final Set<A> anew = a instanceof LinkedHashSet ? a : new LinkedHashSet<>(a);
         try {
-            a.add(attr.accumulate(attr.identity(), m));
+            anew.add(attr.accumulate(attr.identity(), m));
         } catch (ExtAttrException e) {
             System.out.println("error " + e.getMessage());
             e.printStackTrace();
         }
-        return a;
+        return anew;
     }
 
     @Override
     public Set<A> combine(Set<A> a1, Set<A> a2) throws ExtAttrException {
-        a1.addAll(a2);
-        return a1;
+        final Set<A> anew = a1 instanceof LinkedHashSet ? a1 : new LinkedHashSet<>(a1);
+        anew.addAll(a2);
+        return anew;
     }
 
     public Stream<ExtAttrValue> apply(final Set<A> as) throws ExtAttrException {

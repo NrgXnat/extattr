@@ -58,11 +58,12 @@ public class ValueJoiningAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,Set<A>> {
      */
     public Set<A> accumulate(final Set<A> a, final Map<? extends S,? extends V> m)
             throws ExtAttrException {
+        final Set<A> anew = a instanceof LinkedHashSet ? a : new LinkedHashSet<>(a);
         final A va = base.accumulate(base.identity(), m);
         if (null != va) {
-            a.add(va);
+            anew.add(va);
         }
-        return a;
+        return anew;
     }
 
     /**
@@ -70,8 +71,9 @@ public class ValueJoiningAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,Set<A>> {
      */
     @Override
     public Set<A> combine(final Set<A> a1, final Set<A> a2) {
-        a1.addAll(a2);
-        return a1;
+        final Set<A> anew = a1 instanceof LinkedHashSet ? a1 : new LinkedHashSet<>(a1);
+        anew.addAll(a2);
+        return anew;
     }
 
     /**

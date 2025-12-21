@@ -51,7 +51,9 @@ public class MultiplexTextAttrDef<S,V> extends AbstractExtAttrDef<S,V,Map<V,V>> 
         }
         final V av = a.get(index);
         if (null == av) {
-            a.put(index, v);
+            final Map<V,V> anew = a instanceof LinkedHashMap ? a : new LinkedHashMap<>(a);
+            anew.put(index, v);
+            return anew;
         } else if (!av.equals(v)) {
             throw new ConversionFailureException(this, av,
                     "attribute has conflicting value " + v + " for index " + index);
@@ -64,8 +66,9 @@ public class MultiplexTextAttrDef<S,V> extends AbstractExtAttrDef<S,V,Map<V,V>> 
      */
     @Override
     public Map<V, V> combine(Map<V, V> a1, Map<V, V> a2) throws ExtAttrException {
-        a1.putAll(a2);
-        return a1;
+        final Map<V, V> anew = a1 instanceof LinkedHashMap ? a1 : new LinkedHashMap<>(a1);
+        anew.putAll(a2);
+        return anew;
     }
 
     /*

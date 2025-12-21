@@ -92,13 +92,14 @@ extends AbstractExtAttrDef<S,V,Map<S,V>> {
     @Override
     public Map<S,V> accumulate(final Map<S,V> a, final Map<? extends S,? extends V> m)
             throws ExtAttrException {
+        final Map<S,V> anew = a instanceof LinkedHashMap ? a : new LinkedHashMap<>(a);
         if (null != s) {
-            foldone(a, s, m.get(s));
+            foldone(anew, s, m.get(s));
         }
         for (final S sa : attrs.values()) {
-            foldone(a, sa, m.get(sa));
+            foldone(anew, sa, m.get(sa));
         }
-        return a;
+        return anew;
     }
 
     /**
