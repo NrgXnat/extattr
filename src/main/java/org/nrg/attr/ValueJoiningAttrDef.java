@@ -40,7 +40,7 @@ public class ValueJoiningAttrDef<S,V,A> extends AbstractExtAttrDef<S,V,Set<A>> {
      */
     @Override
     public Stream<ExtAttrValue> apply(final Set<A> as) throws ExtAttrException {
-        // TODO: can this be a reduce?
+        // Build these imperatively because base.apply() may throw an exception
         final Set<String> ss = new LinkedHashSet<>();
         final Map<String,String> attrs = new LinkedHashMap<>();
         for (final A a : as) {
