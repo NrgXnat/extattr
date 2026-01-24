@@ -49,12 +49,12 @@ public abstract class NumericExtAttrDef<N extends Number,S> extends AbstractExtA
         try {
             n = valueOf(ov.toString());
         } catch (NumberFormatException e) {
-            throw new ConversionFailureException(this, ov, "unable to convert", e);
+            throw new ConversionFailureException(this, attr, ov, "unable to convert", e);
         }
         if (null == a || a.equals(n)) {
             return n;
         } else {
-            throw new NoUniqueValueException(this.getName(), List.of(a, n));
+            throw new NoUniqueValueException(this, List.of(a, n));
         }
     }
 

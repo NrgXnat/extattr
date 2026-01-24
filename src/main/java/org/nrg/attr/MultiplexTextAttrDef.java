@@ -47,7 +47,7 @@ public class MultiplexTextAttrDef<S,V> extends AbstractExtAttrDef<S,V,Map<V,V>> 
         final V index = m.get(indexattr);
         final V v = m.get(attr);
         if (null == index) {
-            throw new ConversionFailureException(this, v, "index attribute is missing");
+            throw new ConversionFailureException(this, attr, v, "index attribute is missing");
         }
         final V av = a.get(index);
         if (null == av) {
@@ -55,7 +55,7 @@ public class MultiplexTextAttrDef<S,V> extends AbstractExtAttrDef<S,V,Map<V,V>> 
             anew.put(index, v);
             return anew;
         } else if (!av.equals(v)) {
-            throw new ConversionFailureException(this, av,
+            throw new ConversionFailureException(this, attr, av,
                     "attribute has conflicting value " + v + " for index " + index);
         }
         return a;

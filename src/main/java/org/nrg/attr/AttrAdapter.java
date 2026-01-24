@@ -51,18 +51,18 @@ public interface AttrAdapter<S,V> {
     /**
      * Get the single value for each external attribute that has been defined
      * for this adapter
-     *
+     * @param failed Map of external attribute definition to failure details
+     *               through which information about failures is returned
      * @return List of external attribute values, in the order they were added
-     * @throws ExtAttrException if different datasets have different values for
-     *   an attribute, or if no value was found for an attribute.
      */
-    List<ExtAttrValue> getValues() throws ExtAttrException;
+    List<ExtAttrValue> getValues(Map<ExtAttrDef<S>, Throwable> failed);
 
     /**
      * Given a map of underlying attribute values, return the calculated ExtAttrValues
      * @param given provided native attribute values
+     * @param failed Map of external attribute definition to failure details
+     *               through which information about failures is returned
      * @return calculated values
-     * @throws ExtAttrException if value computation fails
      */
-    List<ExtAttrValue> getValuesGiven(Map<S,V> given) throws ExtAttrException;
+    List<ExtAttrValue> getValuesGiven(Map<S,V> given, Map<ExtAttrDef<S>, Throwable> failed);
 }

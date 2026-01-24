@@ -116,7 +116,7 @@ public class BasicExtAttrValueTest {
   @Test
   public final void testGetAttrs() {
     final ExtAttrValue val1 = new BasicExtAttrValue("foo", null);
-    assert(val1.getAttrs().isEmpty());
+    assertTrue(val1.getAttrs().isEmpty());
     
     final ExtAttrValue val2 = new BasicExtAttrValue("foo", null,
         Collections.singletonMap("foo", "bar"));

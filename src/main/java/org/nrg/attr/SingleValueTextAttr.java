@@ -68,7 +68,11 @@ public class SingleValueTextAttr<S>
      */
     @Override
     public final Stream<ExtAttrValue> apply(final String a) throws ExtAttrException {
-        return applyString(a);
+        if (null == a && allowNull) {
+            return Stream.empty();
+        } else {
+            return applyString(a);
+        }
     }
 
     /**
@@ -91,11 +95,11 @@ public class SingleValueTextAttr<S>
             throws NoUniqueValueException {
         final Object vo = m.get(attr);
         if (null == vo && !allowNull) {
-            throw new NoUniqueValueException(getName());
+            throw new NoUniqueValueException(this);
         }
         final String vs = null == vo ? null : format.formatted(vo);
         if (null != a && !a.equals(vs)) {
-            throw new NoUniqueValueException(getName(), new String[]{a, vs});
+            throw new NoUniqueValueException(this, new String[]{a, vs});
         } else {
             return vs;
         }

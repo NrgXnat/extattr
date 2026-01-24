@@ -183,7 +183,9 @@ public class AbstractAttrAdapterTest {
         aa.put(f1, NativeAttr.C, 2.0f);
         aa.put(f2, NativeAttr.C, 2.0f);
 
-        final Collection<ExtAttrValue> vals = aa.getValues();
+        final Map<ExtAttrDef<NativeAttr>, Throwable> failed = new LinkedHashMap<>();
+        final Collection<ExtAttrValue> vals = aa.getValues(failed);
+        assertTrue(failed.isEmpty());
 
         final ExtAttrValue a0 = new BasicExtAttrValue("ext-A", Float.toString(0.0f));
         final ExtAttrValue c2_b1a0 = new BasicExtAttrValue("ext-C", Float.toString(2.0f),
@@ -232,24 +234,21 @@ public class AbstractAttrAdapterTest {
         final Pattern pattern = Pattern.compile("MultiB_(.*)");
         aam.add(extB);
 
-        try {
-            final List<ExtAttrValue> mvals = aam.getValues();
-            assertEquals(2, mvals.size());
-            for (final ExtAttrValue val : mvals) {
-                final Matcher m = pattern.matcher(val.getName());
-                assertTrue(m.matches());
-                final Float f = Float.valueOf(m.group(1));
-                boolean foundIndex = false;
-                for (final Map<NativeAttr,Float> fm : aam.vals.values()) {
-                    if (fm.get(NativeAttr.C).equals(f)) {
-                        assertEquals(Float.valueOf(val.getText()), fm.get(NativeAttr.B));
-                        foundIndex = true;
-                    }
+        final List<ExtAttrValue> mvals = aam.getValues(failed);
+        assertTrue(failed.isEmpty());
+        assertEquals(2, mvals.size());
+        for (final ExtAttrValue val : mvals) {
+            final Matcher m = pattern.matcher(val.getName());
+            assertTrue(m.matches());
+            final Float f = Float.valueOf(m.group(1));
+            boolean foundIndex = false;
+            for (final Map<NativeAttr,Float> fm : aam.vals.values()) {
+                if (fm.get(NativeAttr.C).equals(f)) {
+                    assertEquals(Float.valueOf(val.getText()), fm.get(NativeAttr.B));
+                    foundIndex = true;
                 }
-                assertTrue(foundIndex);
             }
-        } catch (ExtAttrException e) {
-            fail(e.getMessage());
+            assertTrue(foundIndex);
         }
     }
 
@@ -276,7 +275,9 @@ public class AbstractAttrAdapterTest {
 
         final Map<NativeAttr,Float> given = new HashMap<>();
         given.put(NativeAttr.C, 2.0f);
-        final Collection<ExtAttrValue> vals = aa.getValuesGiven(given);
+        final Map<ExtAttrDef<NativeAttr>, Throwable> failed = new LinkedHashMap<>();
+        final Collection<ExtAttrValue> vals = aa.getValuesGiven(given, failed);
+        assertTrue("unexpected failures " + failed, failed.isEmpty());
 
         final ExtAttrValue a0 = new BasicExtAttrValue("ext-A", Float.toString(0.0f));
         final ExtAttrValue c2_b1a0 = new BasicExtAttrValue("ext-C", Float.toString(2.0f),

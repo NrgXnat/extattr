@@ -78,7 +78,7 @@ extends AbstractExtAttrDef<S,V,Map<S,V>> {
                 } else if (!ignoreNull && optional.contains(sa)) {
                     invalid.add(sa);
                 } else {
-                    throw new NoUniqueValueException(getName());
+                    throw new NoUniqueValueException(this);
                 }
             }
         }
@@ -127,7 +127,7 @@ extends AbstractExtAttrDef<S,V,Map<S,V>> {
                 invalid.add(si);
                 return;
             } else {
-                throw new ConversionFailureException(si, null, "attribute as null value");
+                throw new ConversionFailureException(this, si, null, "attribute has null value: " + si);
             }
         }
         final V va = a.get(si);
@@ -136,7 +136,7 @@ extends AbstractExtAttrDef<S,V,Map<S,V>> {
                 invalid.add(si);
                 return;
             } else {
-                throw new NoUniqueValueException(getName(), new String[] { va.toString(), null == vi ? null : vi.toString() });
+                throw new NoUniqueValueException(this, new String[] { va.toString(), null == vi ? null : vi.toString() });
             }
         }
         a.put(si, vi);

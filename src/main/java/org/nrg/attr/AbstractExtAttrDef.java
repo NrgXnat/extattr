@@ -55,7 +55,7 @@ implements ExtAttrDef<S>,EvaluableAttrDef<S,V,A> {
      */
     protected Stream<ExtAttrValue> applyString(final String value) throws ExtAttrException {
         if (null == value || value.isEmpty()) {
-            throw new NoUniqueValueException(getName());
+            throw new NoUniqueValueException(this);
         } else {
             return Stream.of(new BasicExtAttrValue(name, value));
         }
@@ -69,7 +69,7 @@ implements ExtAttrDef<S>,EvaluableAttrDef<S,V,A> {
      */
     protected Stream<ExtAttrValue> applyDouble(final Double a) throws ExtAttrException {
         if (null == a) {
-            throw new NoUniqueValueException(this.getName());
+            throw new NoUniqueValueException(this);
         } else {
             return Stream.of(new BasicExtAttrValue(getName(), String.valueOf(a)));
         }
@@ -83,7 +83,7 @@ implements ExtAttrDef<S>,EvaluableAttrDef<S,V,A> {
      */
     protected Stream<ExtAttrValue> applyInteger(final Integer a) throws ExtAttrException {
         if (null == a) {
-            throw new NoUniqueValueException(this.getName());
+            throw new NoUniqueValueException(this);
         } else {
             return Stream.of(new BasicExtAttrValue(getName(), String.valueOf(a)));
         }
@@ -131,7 +131,7 @@ implements ExtAttrDef<S>,EvaluableAttrDef<S,V,A> {
      */
     public static <S,V> Stream<ExtAttrValue> reduce(final ExtAttrDef<S> ea, final Stream<? extends Map<? extends S,? extends V>> ms)
             throws ExtAttrException {
-        final AbstractExtAttrDef<S,V,?> attr = (AbstractExtAttrDef<S,V,?>)ea;
+        final EvaluableAttrDef<S,V,?> attr = (EvaluableAttrDef<S,V,?>)ea;
         return attr.reduce(ms);
     }
 
@@ -184,7 +184,7 @@ implements ExtAttrDef<S>,EvaluableAttrDef<S,V,A> {
         } else if (a2 == null) {
             return a1;
         } else {
-            throw new NoUniqueValueException(getName(), List.of(a1, a2));
+            throw new NoUniqueValueException(this, List.of(a1, a2));
         }
     }
 }

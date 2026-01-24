@@ -20,17 +20,18 @@ import java.util.Set;
 public class ConversionFailureException extends ExtAttrException {
     @Serial
     private static final long serialVersionUID = 5775240032720000649L;
-    private final Object attr;
+    private final Object nativeAttr;
     private final Object val;
     private final String[] extAttrs;
 
     /**
-     * @param attr Attribute for which conversion failed
+     * @param attr External attribute for which conversion failed
+     * @param nativeAttr Native attribute for which conversion failed
      * @param val Attribute value
      * @param msg message for exception
      */
-    public ConversionFailureException(final Object attr, final Object val, final String msg) {
-        this(attr, val, (String[])null, msg);
+    public ConversionFailureException(final ExtAttrDef<?> attr, final Object nativeAttr, final Object val, final String msg) {
+        this(attr, nativeAttr, val, (String[])null, msg);
     }
 
     /**
@@ -39,9 +40,9 @@ public class ConversionFailureException extends ExtAttrException {
      * @param ext values of contributing external attributes
      * @param msg message for exception
      */
-    public ConversionFailureException(final Object attr, final Object val, final String[] ext, final String msg) {
-        super(msg);
-        this.attr = attr;
+    public ConversionFailureException(final ExtAttrDef<?> attr, final Object nativeAttr, final Object val, final String[] ext, final String msg) {
+        super(attr, msg);
+        this.nativeAttr = nativeAttr;
         this.val = val;
         extAttrs = ext;
     }
@@ -52,8 +53,8 @@ public class ConversionFailureException extends ExtAttrException {
      * @param ext value of contributing external attribute
      * @param msg message for exception
      */
-    public ConversionFailureException(final Object attr, final Object val, final String ext, final String msg) {
-        this(attr, val, new String[]{ext}, msg);
+    public ConversionFailureException(final ExtAttrDef<?> attr, final Object nativeAttr, final Object val, final String ext, final String msg) {
+        this(attr, nativeAttr, val, new String[]{ext}, msg);
     }
 
     /**
@@ -61,8 +62,8 @@ public class ConversionFailureException extends ExtAttrException {
      * @param ext Additional contributing external attributes
      */
     public ConversionFailureException(final ConversionFailureException cause, final String[] ext) {
-        super(cause);
-        this.attr = cause.attr;
+        super(cause.getAttrDef(), cause);
+        this.nativeAttr = cause.getNativeAttr();
         this.val = cause.val;
         final Set<String> extAttrs = new LinkedHashSet<String>();
         if (null != cause.extAttrs) {
@@ -80,14 +81,14 @@ public class ConversionFailureException extends ExtAttrException {
      * @param msg message for exception
      * @param cause Caught exception underlying the conversion failure
      */
-    public ConversionFailureException(final Object attr, final Object val, final String msg, final Throwable cause) {
-        super(msg, cause);
-        this.attr = attr;
+    public ConversionFailureException(final ExtAttrDef<?> attr, final Object nativeAttr, final Object val, final String msg, final Throwable cause) {
+        super(attr, msg, cause);
+        this.nativeAttr = attr;
         this.val = val;
         extAttrs = new String[]{};
     }
 
-    public final Object getAttr() { return attr; }
+    public final Object getNativeAttr() { return nativeAttr; }
     public final Object getValue() { return val; }
     public final String[] getExtAttrs() { return extAttrs; }
 }

@@ -61,8 +61,8 @@ public abstract class AbstractAttrAdapter<S, V> implements AttrAdapter<S, V> {
      * {@inheritDoc}
      */
     @Override
-    public final List<ExtAttrValue> getValues() throws ExtAttrException {
-        return getValuesGiven(Collections.emptyMap());
+    public final List<ExtAttrValue> getValues(Map<ExtAttrDef<S>, Throwable> failed) {
+        return getValuesGiven(Collections.emptyMap(), failed);
     }
 
     /**
@@ -70,25 +70,19 @@ public abstract class AbstractAttrAdapter<S, V> implements AttrAdapter<S, V> {
      */
     @Override
     public final List<ExtAttrValue> getValuesGiven(
-            final Map<S, V> given
-    ) throws ExtAttrException {
-        try {
+            final Map<S, V> given,
+            Map<ExtAttrDef<S>, Throwable> failed
+    ) {
             return _attrDefs.stream()
                     .flatMap(ea -> {
                         try {
                             return ((EvaluableAttrDef<S, V, ?>) ea).reduce(getUniqueCombinationsGivenValues(given, ea.getAttrs()));
                         } catch (ExtAttrException e) {
-                            throw new RuntimeException(e);
+                            failed.put(ea, e);
+                            return Stream.empty();
                         }
                     })
                     .toList();
-        } catch (RuntimeException err) {
-            if (err.getCause() instanceof ExtAttrException e) {
-                throw e;
-            } else {
-                throw err;
-            }
-        }
     }
 
     /**

@@ -20,50 +20,45 @@ import java.util.Map;
  * multiple values.
  */
 public class NoUniqueValueException extends ExtAttrException {
-  @Serial
-  private static final long serialVersionUID = 0x0de1L;
-  private final String attribute;
-  private final String[] values;
+    @Serial
+    private static final long serialVersionUID = -1215056367620763036L;
+    private final String[] values;
 
-  private static String[] attrValuesToStrings(final ExtAttrValue[] vals) {
-    final String[] values = new String[vals.length];
-    for (int i = 0; i < vals.length; i++) {
-      final StringBuilder sb = new StringBuilder();
-      sb.append(vals[i].getText());
-      for (final Map.Entry<String,String> me : vals[i].getAttrs().entrySet()) {
-        sb.append(" ").append(me.getKey()).append("=").append(me.getValue());
-      }
-      values[i] = sb.toString();
+    private static String[] attrValuesToStrings(final ExtAttrValue[] vals) {
+        final String[] values = new String[vals.length];
+        for (int i = 0; i < vals.length; i++) {
+            final StringBuilder sb = new StringBuilder();
+            sb.append(vals[i].getText());
+            for (final Map.Entry<String,String> me : vals[i].getAttrs().entrySet()) {
+                sb.append(" ").append(me.getKey()).append("=").append(me.getValue());
+            }
+            values[i] = sb.toString();
+        }
+        return values;
     }
-    return values;
-  }
 
-  public NoUniqueValueException(final String attr) {
-    super("Attribute " + attr + " has no value defined");
-    this.attribute = attr;
-    this.values = new String[0];
-  }
-  
-  public NoUniqueValueException(final String attr, String[] vals) {
-    super("Attribute " + attr + " does not have a unique value (" + Arrays.asList(vals) + ")");
-    this.attribute = attr;
-    this.values = vals;
-  }
-  
-  public NoUniqueValueException(final String attr, Collection<?> vals) {
-    super("Attribute " + attr + " does not have a unique value (" + vals + ")");
-    this.attribute = attr;
-    this.values = new String[vals.size()];
-    final Iterator<?> vi = vals.iterator();
-    for (int i = 0; vi.hasNext(); i++) {
-      this.values[i] = vi.next().toString();
+    public NoUniqueValueException(final ExtAttrDef<?> attr) {
+        super(attr, "Attribute " + attr.getName() + " has no value defined");
+        this.values = new String[0];
     }
-  }
 
-  public NoUniqueValueException(final String attr, final ExtAttrValue[] vals) {
-    this(attr,attrValuesToStrings(vals));
-  }
+    public NoUniqueValueException(final ExtAttrDef<?> attr, String[] vals) {
+        super(attr, "Attribute " + attr.getName() + " does not have a unique value (" + Arrays.asList(vals) + ")");
+        this.values = vals;
+    }
 
-  public String getAttribute() { return attribute; }
-  public String[] getValues() { return values; }
+    public NoUniqueValueException(final ExtAttrDef<?> attr, Collection<?> vals) {
+        super(attr, "Attribute " + attr.getName() + " does not have a unique value (" + vals + ")");
+        this.values = new String[vals.size()];
+        final Iterator<?> vi = vals.iterator();
+        for (int i = 0; vi.hasNext(); i++) {
+            this.values[i] = vi.next().toString();
+        }
+    }
+
+    public NoUniqueValueException(final ExtAttrDef<?> attr, final ExtAttrValue[] vals) {
+        this(attr,attrValuesToStrings(vals));
+    }
+
+    public String[] getValues() { return values; }
 }
